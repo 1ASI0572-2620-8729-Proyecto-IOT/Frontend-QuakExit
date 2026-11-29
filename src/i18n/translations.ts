@@ -206,6 +206,8 @@ export type TranslationDictionary = {
   message: string
   createdAt: string
   deviceId: string
+  deviceRegistered: string
+  deviceRegistrationError: string
   userName: string
   entityId: string
   activateNow: string
@@ -615,6 +617,8 @@ export const translations: Record<Locale, TranslationDictionary> = {
     message: 'Mensaje',
     createdAt: 'Fecha de creación',
     deviceId: 'ID de dispositivo',
+    deviceRegistered: 'Dispositivo «{name}» agregado correctamente.',
+    deviceRegistrationError: 'No se pudo registrar el dispositivo. Verifica los datos e inténtalo nuevamente.',
     userName: 'Usuario',
     entityId: 'ID de entidad',
     activateNow: 'Activar ahora',
@@ -1022,6 +1026,8 @@ export const translations: Record<Locale, TranslationDictionary> = {
     message: 'Message',
     createdAt: 'Created at',
     deviceId: 'Device ID',
+    deviceRegistered: 'Device “{name}” added successfully.',
+    deviceRegistrationError: 'The device could not be registered. Check the details and try again.',
     userName: 'User',
     entityId: 'Entity ID',
     activateNow: 'Activate now',

@@ -50,6 +50,10 @@ export function DevicesPage() {
       setDevices((current) => [device, ...current])
       setForm({ deviceCode: '', macAddress: '', alias: '' })
       setIsOpen(false)
+      toast.success(t('deviceRegistered').replace('{name}', device.alias))
+    } catch (error) {
+      console.error(error)
+      toast.error(error instanceof Error ? error.message : t('deviceRegistrationError'))
     } finally {
       setIsSubmitting(false)
     }
