@@ -332,6 +332,25 @@ export type TranslationDictionary = {
   addItem: string
   addLevel: string
   floor: string
+  systemAdminLayoutDescription: string
+  systemAdminLayoutLoading: string
+  systemAdminLayoutLoadError: string
+  systemAdminLayoutSaved: string
+  systemAdminLayoutSaveError: string
+  systemAdminSavingLayout: string
+  systemAdminFloorName: string
+  systemAdminFloorNumber: string
+  systemAdminRemoveFloor: string
+  systemAdminAddFloor: string
+  systemAdminRoomName: string
+  systemAdminRoomType: string
+  systemAdminAssignedDevices: string
+  systemAdminAddRoom: string
+  systemAdminRemoveRoom: string
+  systemAdminNoDevices: string
+  systemAdminDevicesLoadError: string
+  systemAdminDuplicateFloor: string
+  systemAdminDuplicateDevice: string
   moveLevelUp: string
   moveLevelDown: string
   deleteFloor: string
@@ -786,6 +805,25 @@ export const translations: Record<Locale, TranslationDictionary> = {
     addItem: 'Añadir elemento',
     addLevel: 'Añadir nivel',
     floor: 'Piso',
+    systemAdminLayoutDescription: 'Organiza los pisos y ambientes de tu propiedad. Puedes asignar los dispositivos registrados a cada ambiente.',
+    systemAdminLayoutLoading: 'Cargando layout actual...',
+    systemAdminLayoutLoadError: 'No se pudo cargar el layout actual.',
+    systemAdminLayoutSaved: 'Layout guardado',
+    systemAdminLayoutSaveError: 'No se pudo guardar el layout.',
+    systemAdminSavingLayout: 'Guardando layout...',
+    systemAdminFloorName: 'Nombre del piso',
+    systemAdminFloorNumber: 'Número de piso',
+    systemAdminRemoveFloor: 'Eliminar piso',
+    systemAdminAddFloor: 'Añadir piso',
+    systemAdminRoomName: 'Nombre del ambiente',
+    systemAdminRoomType: 'Tipo de ambiente',
+    systemAdminAssignedDevices: 'Dispositivos asignados',
+    systemAdminAddRoom: 'Añadir ambiente',
+    systemAdminRemoveRoom: 'Eliminar ambiente',
+    systemAdminNoDevices: 'No hay dispositivos disponibles para asignar.',
+    systemAdminDevicesLoadError: 'No se pudieron cargar los dispositivos.',
+    systemAdminDuplicateFloor: 'Cada piso debe tener un número diferente.',
+    systemAdminDuplicateDevice: 'Cada dispositivo solo se puede asignar a un ambiente.',
     moveLevelUp: 'Subir nivel',
     moveLevelDown: 'Bajar nivel',
     deleteFloor: 'Eliminar piso',
@@ -1238,6 +1276,25 @@ export const translations: Record<Locale, TranslationDictionary> = {
     addItem: 'Add item',
     addLevel: 'Add level',
     floor: 'Floor',
+    systemAdminLayoutDescription: 'Organize your property floors and rooms. You can assign registered devices to each room.',
+    systemAdminLayoutLoading: 'Loading current layout...',
+    systemAdminLayoutLoadError: 'Could not load the current layout.',
+    systemAdminLayoutSaved: 'Layout saved',
+    systemAdminLayoutSaveError: 'Could not save the layout.',
+    systemAdminSavingLayout: 'Saving layout...',
+    systemAdminFloorName: 'Floor name',
+    systemAdminFloorNumber: 'Floor number',
+    systemAdminRemoveFloor: 'Remove floor',
+    systemAdminAddFloor: 'Add floor',
+    systemAdminRoomName: 'Room name',
+    systemAdminRoomType: 'Room type',
+    systemAdminAssignedDevices: 'Assigned devices',
+    systemAdminAddRoom: 'Add room',
+    systemAdminRemoveRoom: 'Remove room',
+    systemAdminNoDevices: 'There are no devices available to assign.',
+    systemAdminDevicesLoadError: 'Could not load devices.',
+    systemAdminDuplicateFloor: 'Each floor must have a different number.',
+    systemAdminDuplicateDevice: 'Each device can only be assigned to one room.',
     moveLevelUp: 'Move level up',
     moveLevelDown: 'Move level down',
     deleteFloor: 'Delete floor',
