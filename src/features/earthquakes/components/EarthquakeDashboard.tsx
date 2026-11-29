@@ -50,7 +50,7 @@ function LatestEarthquake({ earthquake, t }: { earthquake: Earthquake; t: Return
     </div>
     <dl className="mt-6 grid grid-cols-2 gap-4 text-sm">
       <div><dt className="text-slate-500">{t('epicenter')}</dt><dd className="mt-1 flex items-center gap-1 text-slate-200"><MapPin className="h-3.5 w-3.5 text-amber" />{earthquake.place}</dd></div>
-      <div><dt className="text-slate-500">{t('depth')}</dt><dd className="mt-1 text-slate-200">{earthquake.depthKm} km</dd></div>
+      <div><dt className="text-slate-500">{t('depth')}</dt><dd className="mt-1 text-slate-200">{earthquake.depthKm ?? '--'} km</dd></div>
       <div className="col-span-2"><dt className="text-slate-500">{t('occurred')}</dt><dd className="mt-1 flex items-center gap-1 text-slate-200"><Clock3 className="h-3.5 w-3.5" />{timeAgo(earthquake.occurredAt, t)}</dd></div>
     </dl>
   </div>
@@ -59,7 +59,10 @@ function LatestEarthquake({ earthquake, t }: { earthquake: Earthquake; t: Return
 export function EarthquakeDashboard() {
   const { t, locale } = useI18n()
   const [chartMode, setChartMode] = useState<ChartMode>('bar')
-  const { data, isLoading, isError, refetch, isFetching } = useRealtimeEarthquakes()
+  const [minimumMagnitude, setMinimumMagnitude] = useState('4')
+  const [regionInput, setRegionInput] = useState('')
+  const [filters, setFilters] = useState({ minimumMagnitude: 4, region: '' })
+  const { data, isLoading, isError, refetch, isFetching } = useRealtimeEarthquakes(filters.minimumMagnitude, filters.region)
 
   if (isLoading) return <section className="space-y-4"><h2 className="text-xl font-semibold text-white">{t('earthquakesRealtime')}</h2><LoadingState label={t('earthquakesLoading')} /></section>
 
@@ -79,6 +82,21 @@ export function EarthquakeDashboard() {
         <button type="button" onClick={() => refetch()} disabled={isFetching} className="rounded-lg border border-line p-2 text-slate-300 hover:bg-panelMuted disabled:opacity-50" aria-label={t('refreshEarthquakes')}><RefreshCw className={`h-4 w-4 ${isFetching ? 'animate-spin' : ''}`} aria-hidden="true" /></button>
       </div>
     </div>
+    <form onSubmit={(event) => {
+      event.preventDefault()
+      const parsedMinimum = Number(minimumMagnitude)
+      if (Number.isFinite(parsedMinimum) && parsedMinimum >= 0 && parsedMinimum <= 10) {
+        setFilters({ minimumMagnitude: parsedMinimum, region: regionInput.trim() })
+      }
+    }} className="grid gap-2 sm:grid-cols-[minmax(120px,180px)_1fr_auto]">
+      <label className="text-xs text-slate-400">{t('minimumMagnitude')}
+        <input type="number" min="0" max="10" step="0.1" value={minimumMagnitude} onChange={(event) => setMinimumMagnitude(event.target.value)} className="mt-1 w-full rounded-lg border border-line bg-panel px-3 py-2 text-sm text-white" />
+      </label>
+      <label className="text-xs text-slate-400">{t('region')}
+        <input value={regionInput} onChange={(event) => setRegionInput(event.target.value)} placeholder={t('regionPlaceholder')} className="mt-1 w-full rounded-lg border border-line bg-panel px-3 py-2 text-sm text-white" />
+      </label>
+      <button type="submit" className="self-end rounded-lg bg-amber px-4 py-2 text-sm font-semibold text-slate-950">{t('apply')}</button>
+    </form>
     <div className="grid gap-4 lg:grid-cols-[0.8fr_1.2fr]">
       <LatestEarthquake earthquake={earthquakes[0]} t={t} />
       <div className="rounded-2xl border border-line bg-canvas p-4">

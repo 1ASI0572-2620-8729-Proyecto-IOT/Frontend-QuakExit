@@ -1,7 +1,7 @@
 import http from '../../../services/http'
 import { env } from '../../../config/env'
 
-import type { BuildingDashboard, BuildingUnit } from '../types'
+import type { BuildingDashboard, BuildingOption, BuildingUnit, ScheduledDrill } from '../types'
 import type { DeviceBindingRequest } from '../../../types/device'
 
 const mockUnits: BuildingUnit[] = [
@@ -18,24 +18,38 @@ export async function getBuildingUnits() {
   return data
 }
 
+export async function getBuildings(): Promise<BuildingOption[]> {
+  if (env.useMocks) return [{ id: 1, name: 'Edificio Central' }]
+  const { data } = await http.get<BuildingOption[]>('/api/v1/b2b/buildings')
+  return data
+}
+
 const mockDashboard: BuildingDashboard = {
+  departmentCount: 4,
   totalDevices: 15,
   onlineDevices: 10,
   offlineDevices: 3,
   alertDevices: 2,
+  onlinePercentage: 66.67,
+  activeAlerts: 2,
   floors: {
-    'Piso 1': { total: 8, online: 6, offline: 1, alert: 1 },
-    'Piso 2': { total: 7, online: 4, offline: 2, alert: 1 },
+    '101': { total: 8, online: 6, offline: 1, alert: 1 },
+    '201': { total: 7, online: 4, offline: 2, alert: 1 },
   },
   towers: {
-    'Torre A': { total: 9, online: 6, offline: 2, alert: 1 },
-    'Torre B': { total: 6, online: 4, offline: 1, alert: 1 },
+    'Edificio Central': { total: 15, online: 10, offline: 3, alert: 2 },
   },
 }
 
-export async function getBuildingDashboard() {
-  if (env.useMocks) return mockDashboard
-  const { data } = await http.get<BuildingDashboard>('/api/v1/b2b/dashboard/overview')
+export async function getBuildingDashboard(buildingId: number, tower?: string, floor?: string) {
+  if (env.useMocks) {
+    const floors = floor ? Object.fromEntries(Object.entries(mockDashboard.floors).filter(([name]) => name === floor)) : mockDashboard.floors
+    const towers = tower ? Object.fromEntries(Object.entries(mockDashboard.towers).filter(([name]) => name === tower)) : mockDashboard.towers
+    return { ...mockDashboard, floors, towers }
+  }
+  const { data } = await http.get<BuildingDashboard>(`/api/v1/b2b/buildings/${buildingId}/dashboard`, {
+    params: { tower: tower || undefined, floor: floor || undefined },
+  })
   return data
 }
 
@@ -46,6 +60,9 @@ export type BulkRegisterRequest = {
 
 type BulkRegisterResponse = {
   registered?: number
+  registeredCount?: number
+  skippedCount?: number
+  status?: string
   devicesAffected?: number
   message?: string
 }
@@ -58,9 +75,34 @@ export async function bulkRegisterDevices(request: BulkRegisterRequest) {
 
 export async function bulkRegisterDevicesCsv(buildingId: number, file: File) {
   const formData = new FormData()
-  formData.append('buildingId', String(buildingId))
   formData.append('file', file)
-  const { data } = await http.post<BulkRegisterResponse>('/api/v1/b2b/devices/bulk-register-csv', formData)
+  const { data } = await http.post<BulkRegisterResponse>('/api/v1/b2b/devices/batch-csv', formData, {
+    params: { buildingId },
+  })
+  return data
+}
+
+export async function listScheduledDrills(buildingId: number) {
+  if (env.useMocks) return [] as ScheduledDrill[]
+  const { data } = await http.get<ScheduledDrill[]>('/api/v1/simulations/schedule', {
+    params: { buildingId },
+  })
+  return data
+}
+
+export async function scheduleDrill(request: {
+  buildingId: number
+  scheduledAt: string
+  description?: string
+}) {
+  if (env.useMocks) {
+    return {
+      id: Date.now(),
+      ...request,
+      status: 'PENDING',
+    } satisfies ScheduledDrill
+  }
+  const { data } = await http.post<ScheduledDrill>('/api/v1/simulations/schedule', request)
   return data
 }
 

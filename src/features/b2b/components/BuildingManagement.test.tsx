@@ -21,10 +21,17 @@ vi.mock('../hooks/useBuildingManagement', () => ({
     refetch: vi.fn(),
     isFetching: false,
   }),
+  useBuildings: () => ({ data: [{ id: 1, name: 'Edificio Central' }], isLoading: false, isError: false }),
   useBuildingUnits: () => ({ data: [], isLoading: false }),
+  useScheduledDrills: () => ({ data: [], isLoading: false, isError: false }),
+  useScheduleDrill: () => ({ mutateAsync: vi.fn(), isPending: false }),
   useBulkRegisterDevices: () => ({ mutateAsync: vi.fn(), isPending: false }),
   useBulkRegisterDevicesCsv: () => ({ mutateAsync: vi.fn(), isPending: false }),
   useTriggerAllAlarms: () => ({ mutateAsync: vi.fn(), isPending: false }),
+}))
+
+vi.mock('../../analytics/components/AnalyticsDashboard', () => ({
+  AnalyticsDashboard: () => null,
 }))
 
 describe('B2B bulk-upload user experience', () => {

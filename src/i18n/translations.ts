@@ -408,6 +408,49 @@ export type TranslationDictionary = {
   powerDeepSleep: string
   registrationProgress: string
   noRole: string
+  selectBuildingToViewDashboard: string
+  towerFilter: string
+  allTowers: string
+  floorFilter: string
+  allFloors: string
+  departments: string
+  onlinePercentage: string
+  building: string
+  loadingBuildings: string
+  noBuildingsAvailable: string
+  buildingsLoadError: string
+  scheduleDrill: string
+  scheduledAt: string
+  description: string
+  schedulingDrill: string
+  scheduledDrills: string
+  loadingScheduledDrills: string
+  scheduledDrillsLoadError: string
+  noScheduledDrills: string
+  drillScheduled: string
+  drillScheduleError: string
+  selectBuildingAndScheduleDate: string
+  csvImportSuccess: string
+  schedulePending: string
+  scheduleExecuted: string
+  scheduleCancelled: string
+  analytics: string
+  responseMetrics: string
+  responseMetricsLoadError: string
+  loadingAnalytics: string
+  averageResponseTime: string
+  p95ResponseTime: string
+  complianceUnderFiveSeconds: string
+  responseLatencyChart: string
+  latency: string
+  batteryByDevice: string
+  batteryMetricsLoadError: string
+  loadingBatteryMetrics: string
+  noBatteryMetrics: string
+  batteryChart: string
+  minimumMagnitude: string
+  region: string
+  regionPlaceholder: string
 }
 
 export const translations: Record<Locale, TranslationDictionary> = {
@@ -819,6 +862,49 @@ export const translations: Record<Locale, TranslationDictionary> = {
     powerDeepSleep: 'Ahorro profundo',
     registrationProgress: 'Progreso del registro',
     noRole: 'Sin rol',
+    selectBuildingToViewDashboard: 'Selecciona un edificio para consultar sus métricas.',
+    towerFilter: 'Torre',
+    allTowers: 'Todas las torres',
+    floorFilter: 'Piso o departamento',
+    allFloors: 'Todos los pisos',
+    departments: 'Departamentos',
+    onlinePercentage: 'Dispositivos en línea',
+    building: 'Edificio',
+    loadingBuildings: 'Cargando edificios...',
+    noBuildingsAvailable: 'No hay edificios disponibles',
+    buildingsLoadError: 'No se pudieron cargar los edificios.',
+    scheduleDrill: 'Programar simulacro',
+    scheduledAt: 'Fecha y hora',
+    description: 'Descripción',
+    schedulingDrill: 'Programando simulacro...',
+    scheduledDrills: 'Simulacros programados',
+    loadingScheduledDrills: 'Cargando simulacros programados...',
+    scheduledDrillsLoadError: 'No se pudieron cargar los simulacros programados.',
+    noScheduledDrills: 'No hay simulacros programados para este edificio.',
+    drillScheduled: 'El simulacro fue programado.',
+    drillScheduleError: 'No se pudo programar el simulacro.',
+    selectBuildingAndScheduleDate: 'Selecciona un edificio y una fecha futura para el simulacro.',
+    csvImportSuccess: 'Importación completa: {registered} dispositivos registrados, {skipped} omitidos.',
+    schedulePending: 'Pendiente',
+    scheduleExecuted: 'Ejecutado',
+    scheduleCancelled: 'Cancelado',
+    analytics: 'Analítica',
+    responseMetrics: 'Tiempo de respuesta y cumplimiento',
+    responseMetricsLoadError: 'No se pudieron cargar las métricas de respuesta.',
+    loadingAnalytics: 'Cargando métricas...',
+    averageResponseTime: 'Tiempo promedio de respuesta',
+    p95ResponseTime: 'Tiempo de respuesta p95',
+    complianceUnderFiveSeconds: 'Respuestas en menos de 5 s',
+    responseLatencyChart: 'Gráfico de latencia de respuesta',
+    latency: 'Latencia',
+    batteryByDevice: 'Nivel de batería por dispositivo',
+    batteryMetricsLoadError: 'No se pudieron cargar los niveles de batería.',
+    loadingBatteryMetrics: 'Cargando niveles de batería...',
+    noBatteryMetrics: 'No hay datos de batería disponibles.',
+    batteryChart: 'Gráfico de batería por dispositivo',
+    minimumMagnitude: 'Magnitud mínima',
+    region: 'Región',
+    regionPlaceholder: 'Ej. Perú, Lima',
   },
   en: {
     access: 'Access',
@@ -1228,5 +1314,48 @@ export const translations: Record<Locale, TranslationDictionary> = {
     powerDeepSleep: 'Deep sleep',
     registrationProgress: 'Registration progress',
     noRole: 'No role',
+    selectBuildingToViewDashboard: 'Select a building to view its metrics.',
+    towerFilter: 'Tower',
+    allTowers: 'All towers',
+    floorFilter: 'Floor or unit',
+    allFloors: 'All floors',
+    departments: 'Units',
+    onlinePercentage: 'Devices online',
+    building: 'Building',
+    loadingBuildings: 'Loading buildings...',
+    noBuildingsAvailable: 'No buildings available',
+    buildingsLoadError: 'Buildings could not be loaded.',
+    scheduleDrill: 'Schedule drill',
+    scheduledAt: 'Date and time',
+    description: 'Description',
+    schedulingDrill: 'Scheduling drill...',
+    scheduledDrills: 'Scheduled drills',
+    loadingScheduledDrills: 'Loading scheduled drills...',
+    scheduledDrillsLoadError: 'Scheduled drills could not be loaded.',
+    noScheduledDrills: 'There are no drills scheduled for this building.',
+    drillScheduled: 'The drill was scheduled.',
+    drillScheduleError: 'The drill could not be scheduled.',
+    selectBuildingAndScheduleDate: 'Select a building and a future date for the drill.',
+    csvImportSuccess: 'Import complete: {registered} devices registered, {skipped} skipped.',
+    schedulePending: 'Pending',
+    scheduleExecuted: 'Executed',
+    scheduleCancelled: 'Cancelled',
+    analytics: 'Analytics',
+    responseMetrics: 'Response time and compliance',
+    responseMetricsLoadError: 'Response metrics could not be loaded.',
+    loadingAnalytics: 'Loading metrics...',
+    averageResponseTime: 'Average response time',
+    p95ResponseTime: 'P95 response time',
+    complianceUnderFiveSeconds: 'Responses under 5 s',
+    responseLatencyChart: 'Response latency chart',
+    latency: 'Latency',
+    batteryByDevice: 'Battery level by device',
+    batteryMetricsLoadError: 'Battery levels could not be loaded.',
+    loadingBatteryMetrics: 'Loading battery levels...',
+    noBatteryMetrics: 'No battery data is available.',
+    batteryChart: 'Battery level by device chart',
+    minimumMagnitude: 'Minimum magnitude',
+    region: 'Region',
+    regionPlaceholder: 'e.g. Peru, Lima',
   },
 }

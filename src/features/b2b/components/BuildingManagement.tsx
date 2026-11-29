@@ -1,24 +1,38 @@
 import { AlertTriangle, BellRing, ChevronLeft, ChevronRight, FileJson, Filter, Search, Upload } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { toast } from 'sonner'
 
 import { useI18n } from '../../../i18n/I18nProvider'
 import { ApiError } from '../../../types/api-error'
-import { useBuildingUnits, useBulkRegisterDevices, useBulkRegisterDevicesCsv, useTriggerAllAlarms } from '../hooks/useBuildingManagement'
+import { useBuildingUnits, useBuildings, useBulkRegisterDevices, useBulkRegisterDevicesCsv, useScheduleDrill, useScheduledDrills, useTriggerAllAlarms } from '../hooks/useBuildingManagement'
 import { validateDeviceCsv, validateDeviceJson } from '../utils/csvValidation'
 import type { BulkRow } from '../types'
 import { BuildingHealthDashboard } from './BuildingHealthDashboard'
+import { AnalyticsDashboard } from '../../analytics/components/AnalyticsDashboard'
+
+type Translator = ReturnType<typeof useI18n>['t']
+
+function translateDrillStatus(status: string, t: Translator) {
+  const keys: Record<string, Parameters<Translator>[0]> = {
+    PENDING: 'schedulePending',
+    EXECUTED: 'scheduleExecuted',
+    CANCELLED: 'scheduleCancelled',
+  }
+  return keys[status] ? t(keys[status]) : status
+}
 
 const pageSize = 3
 const csvTemplate = 'deviceCode,macAddress,alias\r\nQX-001,AA:BB:CC:DD:EE:FF,Puerta principal\r\n'
 
 export function BuildingManagement() {
-  const { t } = useI18n()
+  const { t, locale } = useI18n()
   const { data: units = [], isLoading } = useBuildingUnits()
+  const buildingsQuery = useBuildings()
+  const buildings = buildingsQuery.data ?? []
   const alarmMutation = useTriggerAllAlarms()
   const csvMutation = useBulkRegisterDevicesCsv()
   const jsonMutation = useBulkRegisterDevices()
-  const [buildingId, setBuildingId] = useState('1')
+  const [buildingId, setBuildingId] = useState('')
   const [search, setSearch] = useState('')
   const [filter, setFilter] = useState('ALL')
   const [page, setPage] = useState(0)
@@ -27,6 +41,11 @@ export function BuildingManagement() {
   const [serverInvalidRows, setServerInvalidRows] = useState<number[]>([])
   const [selectedFile, setSelectedFile] = useState<File | null>(null)
   const [confirmStep, setConfirmStep] = useState(0)
+  const [scheduledAt, setScheduledAt] = useState('')
+  const [drillDescription, setDrillDescription] = useState('')
+  const scheduleMutation = useScheduleDrill()
+  const parsedBuildingId = Number(buildingId)
+  const drillsQuery = useScheduledDrills(parsedBuildingId)
   const filtered = useMemo(
     () => units.filter((unit) => (filter === 'ALL' || unit.status === filter) && `${unit.unit} ${unit.resident}`.toLowerCase().includes(search.toLowerCase())),
     [filter, search, units],
@@ -35,6 +54,10 @@ export function BuildingManagement() {
   const hasInvalidRows = preview.some((row) => row.error)
   const canSubmitFile = Boolean(selectedFile && preview.length > 0 && !fileError && !hasInvalidRows)
   const isRegistering = csvMutation.isPending || jsonMutation.isPending
+
+  useEffect(() => {
+    if (!buildingId && buildings.length > 0) setBuildingId(String(buildings[0].id))
+  }, [buildingId, buildings])
 
   const parseFile = async (file: File) => {
     setSelectedFile(file)
@@ -59,20 +82,24 @@ export function BuildingManagement() {
   }
 
   const submitCsv = async () => {
-    const parsedBuildingId = Number(buildingId)
     if (!canSubmitFile || !selectedFile || !Number.isInteger(parsedBuildingId) || parsedBuildingId <= 0) {
       toast.error(t('invalidBulkFileAndBuilding'))
       return
     }
 
     try {
-      const result = selectedFile.name.toLowerCase().endsWith('.json')
-        ? await jsonMutation.mutateAsync({ buildingId: parsedBuildingId, devices: JSON.parse(await selectedFile.text()) })
-        : await csvMutation.mutateAsync({ buildingId: parsedBuildingId, file: selectedFile })
+      const isCsv = selectedFile.name.toLowerCase().endsWith('.csv')
+      const result = isCsv
+        ? await csvMutation.mutateAsync({ buildingId: parsedBuildingId, file: selectedFile })
+        : await jsonMutation.mutateAsync({ buildingId: parsedBuildingId, devices: JSON.parse(await selectedFile.text()) })
       const registered = 'registered' in result ? result.registered : undefined
       toast.success(
         result.message ??
-          (registered === undefined
+          (isCsv && 'registeredCount' in result
+            ? t('csvImportSuccess')
+                .replace('{registered}', String(result.registeredCount))
+                .replace('{skipped}', String(result.skippedCount ?? 0))
+            : registered === undefined
             ? t('devicesRegistered')
             : `${registered} ${t('devicesRegistered')}`),
       )
@@ -87,6 +114,27 @@ export function BuildingManagement() {
       } else {
         toast.error(t('deviceFileRegistrationError'))
       }
+    }
+  }
+
+  const submitScheduledDrill = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    if (!Number.isInteger(parsedBuildingId) || parsedBuildingId <= 0 || !scheduledAt) {
+      toast.error(t('selectBuildingAndScheduleDate'))
+      return
+    }
+
+    try {
+      await scheduleMutation.mutateAsync({
+        buildingId: parsedBuildingId,
+        scheduledAt: new Date(scheduledAt).toISOString(),
+        description: drillDescription.trim() || undefined,
+      })
+      setScheduledAt('')
+      setDrillDescription('')
+      toast.success(t('drillScheduled'))
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : t('drillScheduleError'))
     }
   }
 
@@ -108,7 +156,54 @@ export function BuildingManagement() {
 
   return (
     <div className="space-y-6">
-      <BuildingHealthDashboard />
+      <section className="rounded-2xl border border-line bg-panel p-5">
+        <label className="block max-w-md text-sm text-slate-300">{t('building')}
+          <select value={buildingId} onChange={(event) => setBuildingId(event.target.value)} disabled={buildingsQuery.isLoading || buildings.length === 0} className="mt-1 w-full rounded-lg border border-line bg-canvas px-3 py-2 text-white">
+            {buildings.length === 0 && <option value="">{buildingsQuery.isLoading ? t('loadingBuildings') : t('noBuildingsAvailable')}</option>}
+            {buildings.map((building) => <option key={building.id} value={building.id}>{building.name}</option>)}
+          </select>
+        </label>
+        {buildingsQuery.isError && <p className="mt-2 text-sm text-red-300" role="alert">{t('buildingsLoadError')}</p>}
+      </section>
+
+      <BuildingHealthDashboard buildingId={parsedBuildingId} />
+      {parsedBuildingId > 0 && <AnalyticsDashboard buildingId={parsedBuildingId} showBattery={false} />}
+
+      <section className="grid gap-4 xl:grid-cols-2">
+        <form onSubmit={submitScheduledDrill} className="space-y-3 rounded-2xl border border-line bg-panel p-5">
+          <h2 className="font-semibold text-white">{t('scheduleDrill')}</h2>
+          <label className="block text-xs text-slate-400">{t('scheduledAt')}
+            <input type="datetime-local" required value={scheduledAt} onChange={(event) => setScheduledAt(event.target.value)} className="mt-1 w-full rounded-lg border border-line bg-canvas px-3 py-2 text-sm text-white" />
+          </label>
+          <label className="block text-xs text-slate-400">{t('description')}
+            <input value={drillDescription} onChange={(event) => setDrillDescription(event.target.value)} maxLength={240} className="mt-1 w-full rounded-lg border border-line bg-canvas px-3 py-2 text-sm text-white" />
+          </label>
+          <button type="submit" disabled={scheduleMutation.isPending || parsedBuildingId <= 0} className="rounded-xl bg-amber px-4 py-2.5 text-sm font-semibold text-slate-950 disabled:opacity-50">
+            {scheduleMutation.isPending ? t('schedulingDrill') : t('scheduleDrill')}
+          </button>
+        </form>
+
+        <section className="rounded-2xl border border-line bg-panel p-5">
+          <h2 className="font-semibold text-white">{t('scheduledDrills')}</h2>
+          {drillsQuery.isLoading ? (
+            <p className="mt-3 text-sm text-slate-400">{t('loadingScheduledDrills')}</p>
+          ) : drillsQuery.isError ? (
+            <p className="mt-3 text-sm text-red-300" role="alert">{t('scheduledDrillsLoadError')}</p>
+          ) : drillsQuery.data?.length ? (
+            <ul className="mt-3 space-y-2">
+              {drillsQuery.data.map((drill) => (
+                <li key={drill.id} className="rounded-xl bg-canvas p-3">
+                  <p className="text-sm font-medium text-white">{new Date(drill.scheduledAt).toLocaleString(locale === 'en' ? 'en-US' : 'es-PE')}</p>
+                  {drill.description && <p className="mt-1 text-sm text-slate-400">{drill.description}</p>}
+                  <span className="mt-2 inline-block text-xs text-amber">{translateDrillStatus(drill.status, t)}</span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="mt-3 text-sm text-slate-400">{t('noScheduledDrills')}</p>
+          )}
+        </section>
+      </section>
 
       <section className="rounded-2xl border border-line bg-panel p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -183,8 +278,7 @@ export function BuildingManagement() {
           <FileJson className="h-6 w-6 text-amber" aria-hidden="true" />
         </div>
 
-        <div className="mt-4 grid gap-3 sm:grid-cols-[160px_1fr]">
-          <label className="text-sm text-slate-300">{t('buildingId')}<input type="number" min="1" value={buildingId} onChange={(event) => setBuildingId(event.target.value)} className="mt-1 w-full rounded-lg border border-line bg-canvas px-3 py-2 text-white" /></label>
+        <div className="mt-4">
           <label className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-line p-6 text-sm text-slate-300 hover:border-amber hover:text-amber">
             <Upload className="h-5 w-5" />{selectedFile?.name ?? t('selectCsvJson')}
             <input type="file" accept=".csv,.json,application/json,text/csv" onChange={(event) => { const file = event.target.files?.[0]; if (file) void parseFile(file) }} className="sr-only" aria-label={t('selectCsvJson')} />

@@ -4,10 +4,12 @@ import { useI18n } from '../i18n/I18nProvider'
 import { HomeTwin } from '../features/home-twin/HomeTwin'
 import { EarthquakeDashboard } from '../features/earthquakes/components/EarthquakeDashboard'
 import { ResidentSafetyPanel } from '../features/devices/components/ResidentSafetyPanel'
+import { AnalyticsDashboard } from '../features/analytics/components/AnalyticsDashboard'
 import { useAuthStore } from '../store/authStore'
 
 export function DashboardPage() {
-  const role = useAuthStore((state) => state.user?.role)
+  const user = useAuthStore((state) => state.user)
+  const role = user?.role
   const { locale, t } = useI18n()
   const isEnglish = locale === 'en'
   const isResident = role === 'HOMEOWNER' || role === 'OWNER' || role === 'RENTER'
@@ -31,6 +33,7 @@ export function DashboardPage() {
   return (
     <div className="space-y-6">
       <EarthquakeDashboard />
+      {user?.id && <AnalyticsDashboard userId={user.id} />}
       {isResident && <ResidentSafetyPanel />}
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-5">
         {stats.map((stat) => (

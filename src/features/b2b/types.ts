@@ -18,8 +18,24 @@ export type BuildingDashboard = {
   onlineDevices: number
   offlineDevices: number
   alertDevices: number
+  departmentCount?: number
+  onlinePercentage?: number
+  activeAlerts?: number
   floors: Record<string, DeviceHealthMetrics>
   towers: Record<string, DeviceHealthMetrics>
+}
+
+export type BuildingOption = {
+  id: number
+  name: string
+}
+
+export type ScheduledDrill = {
+  id: number
+  buildingId: number
+  scheduledAt: string
+  status: string
+  description?: string | null
 }
 
 export type BulkRow = {
