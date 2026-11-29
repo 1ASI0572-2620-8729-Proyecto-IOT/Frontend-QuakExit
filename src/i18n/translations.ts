@@ -125,6 +125,7 @@ export type TranslationDictionary = {
   b2bUnit: string
   b2bResident: string
   b2bStatus: string
+  logout: string
 }
 
 export const translations: Record<Locale, TranslationDictionary> = {
@@ -253,6 +254,7 @@ export const translations: Record<Locale, TranslationDictionary> = {
     b2bUnit: 'Departamento',
     b2bResident: 'Residente',
     b2bStatus: 'Estado',
+    logout: 'Cerrar sesión',
   },
   en: {
     access: 'Access',
@@ -379,5 +381,6 @@ export const translations: Record<Locale, TranslationDictionary> = {
     b2bUnit: 'Unit',
     b2bResident: 'Resident',
     b2bStatus: 'Status',
+    logout: 'Log out',
   },
 }

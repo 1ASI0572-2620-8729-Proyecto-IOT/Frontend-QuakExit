@@ -1,7 +1,7 @@
-import { Activity, BellRing, CircleUserRound, CreditCard, LayoutDashboard, Menu, Settings, ShieldAlert, Smartphone, X } from 'lucide-react'
+import { Activity, BellRing, CircleUserRound, CreditCard, LayoutDashboard, LogOut, Menu, Settings, ShieldAlert, Smartphone, X } from 'lucide-react'
 import { ClipboardList } from 'lucide-react'
 import { useState } from 'react'
-import { Navigate, NavLink, Outlet, useLocation } from 'react-router-dom'
+import { Navigate, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 
 import { useI18n } from '../i18n/I18nProvider'
 import { useCurrentSubscription } from '../hooks/useSubscription'
@@ -11,7 +11,9 @@ export function AppLayout() {
   const user = useAuthStore((state) => state.user)
   const location = useLocation()
   const subscription = useCurrentSubscription()
-  const { locale } = useI18n()
+  const { locale, setLocale, t } = useI18n()
+  const logout = useAuthStore((state) => state.logout)
+  const navigate = useNavigate()
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const isEnglish = locale === 'en'
 
@@ -26,6 +28,10 @@ export function AppLayout() {
   ]
 
   const closeMenu = () => setIsMenuOpen(false)
+  const handleLogout = () => {
+    logout()
+    navigate('/login', { replace: true })
+  }
 
   const canAccessWithoutSubscription = location.pathname === '/subscription' || location.pathname === '/profile'
 
@@ -127,6 +133,26 @@ export function AppLayout() {
             </div>
 
             <div className="flex items-center gap-4">
+              <div className="flex items-center rounded-full border border-line bg-canvas p-1" role="group" aria-label={isEnglish ? 'Language' : 'Idioma'}>
+                <button
+                  type="button"
+                  onClick={() => setLocale('es')}
+                  aria-label="Cambiar a español"
+                  aria-pressed={locale === 'es'}
+                  className={`rounded-full px-2.5 py-1 text-xs font-semibold transition ${locale === 'es' ? 'bg-amber text-slate-950' : 'text-slate-300 hover:text-white'}`}
+                >
+                  ES
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setLocale('en')}
+                  aria-label="Switch to English"
+                  aria-pressed={locale === 'en'}
+                  className={`rounded-full px-2.5 py-1 text-xs font-semibold transition ${locale === 'en' ? 'bg-amber text-slate-950' : 'text-slate-300 hover:text-white'}`}
+                >
+                  EN
+                </button>
+              </div>
               <div className="relative rounded-full bg-panelMuted p-2 text-slate-300" aria-label={isEnglish ? '2 pending alerts' : '2 alertas pendientes'}>
                 <BellRing className="h-4 w-4" aria-hidden="true" />
                 <span className="absolute -right-1 -top-1 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-danger text-[8px] font-bold text-white">
@@ -137,6 +163,16 @@ export function AppLayout() {
                 <p className="text-sm font-semibold text-white">{user?.fullName ?? (isEnglish ? 'User' : 'Usuario')}</p>
                 <p className="text-xs text-slate-400">{user?.role ?? 'HOMEOWNER'}</p>
               </div>
+              <button
+                type="button"
+                onClick={handleLogout}
+                aria-label={t('logout')}
+                title={t('logout')}
+                className="inline-flex shrink-0 items-center gap-2 rounded-lg border border-danger/40 px-2.5 py-2 text-sm font-medium text-red-200 transition hover:bg-danger/10"
+              >
+                <LogOut className="h-4 w-4" aria-hidden="true" />
+                <span className="hidden sm:inline">{t('logout')}</span>
+              </button>
             </div>
           </header>
 
