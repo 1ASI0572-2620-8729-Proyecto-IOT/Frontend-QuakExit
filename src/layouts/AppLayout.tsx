@@ -57,7 +57,7 @@ export function AppLayout() {
         </NavLink>
       ))}
       {user?.role === 'SYSTEM_ADMIN' && <NavLink to="/system-admin" onClick={closeMenu} className={({ isActive }) => `flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition ${isActive ? 'bg-amber text-slate-950' : 'text-slate-300 hover:bg-panelMuted hover:text-white'}`}><Settings className="h-4 w-4" />{isEnglish ? 'System settings' : 'Configuración del sistema'}</NavLink>}
-      {(user?.role === 'BUILDING_ADMIN' || user?.role === 'B2B_ADMIN' || user?.role === 'SYSTEM_ADMIN') && (
+      {(user?.role === 'B2B_SUPERVISOR' || user?.role === 'BUILDING_ADMIN' || user?.role === 'B2B_ADMIN' || user?.role === 'SYSTEM_ADMIN') && (
         <NavLink
           to="/building-admin"
           onClick={closeMenu}

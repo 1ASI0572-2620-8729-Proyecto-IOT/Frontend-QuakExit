@@ -1,6 +1,10 @@
 import { useMutation, useQuery } from '@tanstack/react-query'
 
-import { bulkRegisterDevices, bulkRegisterDevicesCsv, getBuildingUnits, triggerAllAlarms, type BulkRegisterRequest } from '../api/buildingApi'
+import { bulkRegisterDevices, bulkRegisterDevicesCsv, getBuildingDashboard, getBuildingUnits, triggerAllAlarms, type BulkRegisterRequest } from '../api/buildingApi'
+
+export function useBuildingDashboard() {
+  return useQuery({ queryKey: ['b2b', 'dashboard'], queryFn: getBuildingDashboard })
+}
 
 export function useBuildingUnits() {
   return useQuery({ queryKey: ['b2b', 'units'], queryFn: getBuildingUnits })

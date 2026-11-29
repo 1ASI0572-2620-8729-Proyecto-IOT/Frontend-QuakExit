@@ -2,12 +2,18 @@ import { AlertTriangle, BellRing, ChevronLeft, ChevronRight, FileJson, Filter, S
 import { useMemo, useState } from 'react'
 import { toast } from 'sonner'
 
+import { useI18n } from '../../../i18n/I18nProvider'
+import { ApiError } from '../../../types/api-error'
 import { useBuildingUnits, useBulkRegisterDevices, useBulkRegisterDevicesCsv, useTriggerAllAlarms } from '../hooks/useBuildingManagement'
+import { validateDeviceCsv, validateDeviceJson } from '../utils/csvValidation'
 import type { BulkRow } from '../types'
+import { BuildingHealthDashboard } from './BuildingHealthDashboard'
 
 const pageSize = 3
+const csvTemplate = 'deviceCode,macAddress,alias\r\nQX-001,AA:BB:CC:DD:EE:FF,Puerta principal\r\n'
 
 export function BuildingManagement() {
+  const { t } = useI18n()
   const { data: units = [], isLoading } = useBuildingUnits()
   const alarmMutation = useTriggerAllAlarms()
   const csvMutation = useBulkRegisterDevicesCsv()
@@ -17,38 +23,217 @@ export function BuildingManagement() {
   const [filter, setFilter] = useState('ALL')
   const [page, setPage] = useState(0)
   const [preview, setPreview] = useState<BulkRow[]>([])
+  const [fileError, setFileError] = useState('')
+  const [serverInvalidRows, setServerInvalidRows] = useState<number[]>([])
   const [selectedFile, setSelectedFile] = useState<File | null>(null)
   const [confirmStep, setConfirmStep] = useState(0)
-  const filtered = useMemo(() => units.filter((unit) => (filter === 'ALL' || unit.status === filter) && `${unit.unit} ${unit.resident}`.toLowerCase().includes(search.toLowerCase())), [filter, search, units])
+  const filtered = useMemo(
+    () => units.filter((unit) => (filter === 'ALL' || unit.status === filter) && `${unit.unit} ${unit.resident}`.toLowerCase().includes(search.toLowerCase())),
+    [filter, search, units],
+  )
   const visible = filtered.slice(page * pageSize, (page + 1) * pageSize)
+  const hasInvalidRows = preview.some((row) => row.error)
+  const canSubmitFile = Boolean(selectedFile && preview.length > 0 && !fileError && !hasInvalidRows)
+  const isRegistering = csvMutation.isPending || jsonMutation.isPending
 
   const parseFile = async (file: File) => {
     setSelectedFile(file)
-    const text = await file.text()
+    setPreview([])
+    setFileError('')
+    setServerInvalidRows([])
+
     try {
-      const parsed: unknown = file.name.endsWith('.json') ? JSON.parse(text) : text.split(/\r?\n/).filter(Boolean).slice(1).map((line, index) => { const [unit, resident, status, devices] = line.split(','); return { id: `upload-${index}`, unit, resident, status, devices: Number(devices) } })
-      const rows = Array.isArray(parsed) ? parsed : []
-      setPreview(rows.map((row, index) => { const item = row as Partial<BulkRow>; const valid = Boolean(item.unit && item.resident && ['SAFE', 'ALERT', 'OFFLINE'].includes(item.status ?? '') && Number.isFinite(item.devices)); return { id: item.id ?? `upload-${index}`, unit: item.unit ?? '', resident: item.resident ?? '', status: item.status as BulkRow['status'] ?? 'OFFLINE', devices: item.devices ?? 0, error: valid ? undefined : 'Fila incompleta o estado inválido' } }))
+      const contents = await file.text()
+      if (file.name.toLowerCase().endsWith('.json')) {
+        const result = validateDeviceJson(JSON.parse(contents) as unknown, t)
+        setPreview(result.rows)
+        setFileError(result.fileError ?? '')
+      } else {
+        const result = validateDeviceCsv(contents, t)
+        setPreview(result.rows)
+        setFileError(result.fileError ?? '')
+      }
     } catch {
-      setPreview([{ id: 'parse-error', unit: '', resident: '', status: 'OFFLINE', devices: 0, error: 'No se pudo leer el archivo' }])
+      setFileError(t('fileReadError'))
     }
   }
 
   const submitCsv = async () => {
     const parsedBuildingId = Number(buildingId)
-    if (!selectedFile || !Number.isInteger(parsedBuildingId) || parsedBuildingId <= 0) {
-      toast.error('Selecciona un archivo y un buildingId válido.')
+    if (!canSubmitFile || !selectedFile || !Number.isInteger(parsedBuildingId) || parsedBuildingId <= 0) {
+      toast.error(t('invalidBulkFileAndBuilding'))
       return
     }
+
     try {
       const result = selectedFile.name.toLowerCase().endsWith('.json')
         ? await jsonMutation.mutateAsync({ buildingId: parsedBuildingId, devices: JSON.parse(await selectedFile.text()) })
         : await csvMutation.mutateAsync({ buildingId: parsedBuildingId, file: selectedFile })
-      toast.success(result.message ?? 'Dispositivos registrados correctamente.')
-    } catch {
-      toast.error('No se pudo registrar el archivo CSV.')
+      const registered = 'registered' in result ? result.registered : undefined
+      toast.success(
+        result.message ??
+          (registered === undefined
+            ? t('devicesRegistered')
+            : `${registered} ${t('devicesRegistered')}`),
+      )
+      setSelectedFile(null)
+      setPreview([])
+      setFileError('')
+      setServerInvalidRows([])
+    } catch (error) {
+      if (error instanceof ApiError) {
+        setServerInvalidRows(error.invalidRows ?? [])
+        toast.error(error.message)
+      } else {
+        toast.error(t('deviceFileRegistrationError'))
+      }
     }
   }
 
-  return <div className="space-y-6"><section className="rounded-2xl border border-line bg-panel p-5"><div className="flex flex-wrap items-center justify-between gap-3"><div><p className="text-xs uppercase tracking-[0.22em] text-amber">Administrador de torre</p><h1 className="mt-1 text-2xl font-semibold text-white">Gestión masiva</h1></div><button type="button" onClick={() => setConfirmStep(1)} className="inline-flex items-center gap-2 rounded-xl bg-danger px-4 py-3 text-sm font-semibold text-white"><BellRing className="h-4 w-4" />Activar alarmas comunes</button></div><div className="mt-5 flex flex-col gap-3 md:flex-row"><label className="flex flex-1 items-center gap-2 rounded-xl border border-line bg-canvas px-3 py-2 text-sm text-slate-400"><Search className="h-4 w-4" /><input value={search} onChange={(event) => { setSearch(event.target.value); setPage(0) }} placeholder="Buscar departamento o residente" className="w-full bg-transparent text-white outline-none" /></label><label className="flex items-center gap-2 rounded-xl border border-line bg-canvas px-3 py-2 text-sm text-slate-300"><Filter className="h-4 w-4" /><select value={filter} onChange={(event) => { setFilter(event.target.value); setPage(0) }} className="bg-transparent outline-none"><option value="ALL">Todos</option><option value="SAFE">Seguros</option><option value="ALERT">En alerta</option><option value="OFFLINE">Desconectados</option></select></label></div><div className="mt-4 overflow-x-auto"><table className="min-w-full text-left text-sm"><thead className="text-slate-500"><tr className="border-b border-line"><th className="py-3 pr-4">Departamento</th><th className="py-3 pr-4">Residente</th><th className="py-3 pr-4">Estado</th><th className="py-3 pr-4">Dispositivos</th></tr></thead><tbody>{isLoading ? <tr><td colSpan={4} className="py-8 text-center text-slate-400">Cargando unidades...</td></tr> : visible.map((unit) => <tr key={unit.id} className="border-b border-line"><td className="py-3 pr-4 font-medium text-white">{unit.unit}</td><td className="py-3 pr-4 text-slate-300">{unit.resident}</td><td className="py-3 pr-4"><span className={`rounded-full px-2 py-1 text-xs ${unit.status === 'ALERT' ? 'bg-danger/15 text-red-200' : unit.status === 'OFFLINE' ? 'bg-warning/15 text-amber' : 'bg-success/15 text-green-200'}`}>{unit.status}</span></td><td className="py-3 pr-4 text-slate-300">{unit.devices}</td></tr>)}</tbody></table></div><div className="mt-4 flex items-center justify-between text-sm text-slate-400"><span>{filtered.length} departamentos</span><div className="flex items-center gap-2"><button type="button" disabled={page === 0} onClick={() => setPage((current) => current - 1)} className="rounded-lg border border-line p-2 disabled:opacity-40" aria-label="Página anterior"><ChevronLeft className="h-4 w-4" /></button><span>{page + 1}</span><button type="button" disabled={(page + 1) * pageSize >= filtered.length} onClick={() => setPage((current) => current + 1)} className="rounded-lg border border-line p-2 disabled:opacity-40" aria-label="Página siguiente"><ChevronRight className="h-4 w-4" /></button></div></div></section><section className="rounded-2xl border border-line bg-panel p-5"><div className="flex items-center justify-between"><div><h2 className="font-semibold text-white">Carga masiva de dispositivos</h2><p className="mt-1 text-sm text-slate-400">Previsualiza y envía el archivo al edificio seleccionado.</p></div><FileJson className="h-6 w-6 text-amber" /></div><div className="mt-4 grid gap-3 sm:grid-cols-[160px_1fr]"><label className="text-sm text-slate-300">Building ID<input type="number" min="1" value={buildingId} onChange={(event) => setBuildingId(event.target.value)} className="mt-1 w-full rounded-lg border border-line bg-canvas px-3 py-2 text-white" /></label><label className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-line p-6 text-sm text-slate-300 hover:border-amber hover:text-amber"><Upload className="h-5 w-5" />{selectedFile?.name ?? 'Seleccionar CSV o JSON'}<input type="file" accept=".csv,.json,application/json,text/csv" onChange={(event) => { const file = event.target.files?.[0]; if (file) void parseFile(file) }} className="sr-only" /></label></div>{preview.length > 0 && <div className="mt-4 space-y-2">{preview.map((row) => <div key={row.id} className="flex items-center justify-between rounded-lg bg-canvas p-3 text-sm"><span className="text-slate-300">{row.unit || 'Fila sin departamento'} · {row.resident || 'Sin residente'}</span>{row.error ? <span className="flex items-center gap-1 text-red-300"><AlertTriangle className="h-4 w-4" />{row.error}</span> : <span className="text-success">Lista</span>}</div>)}</div>}<button type="button" onClick={() => void submitCsv()} disabled={!selectedFile || csvMutation.isPending} className="mt-4 rounded-xl bg-amber px-4 py-2.5 text-sm font-semibold text-slate-950 disabled:opacity-50">{csvMutation.isPending ? 'Registrando...' : 'Registrar dispositivos del archivo'}</button></section>{confirmStep > 0 && <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 p-4" role="dialog" aria-modal="true" aria-labelledby="alarm-title"><div className="w-full max-w-md rounded-2xl border border-line bg-panel p-6"><AlertTriangle className="h-7 w-7 text-danger" /><h2 id="alarm-title" className="mt-4 text-lg font-semibold text-white">{confirmStep === 1 ? 'Activar alarmas comunes' : 'Confirmación final'}</h2><p className="mt-2 text-sm text-slate-300">{confirmStep === 1 ? 'Se notificará a todos los departamentos y se activarán las alarmas del edificio.' : 'Esta acción afectará a todo el edificio. ¿Deseas continuar?'}</p><div className="mt-6 flex justify-end gap-3"><button type="button" onClick={() => setConfirmStep(0)} className="rounded-xl border border-line px-4 py-2 text-sm text-slate-300">Cancelar</button><button type="button" onClick={() => { if (confirmStep === 1) setConfirmStep(2); else { setConfirmStep(0); void alarmMutation.mutateAsync(Number(buildingId)) } }} disabled={alarmMutation.isPending} className="rounded-xl bg-danger px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">{confirmStep === 1 ? 'Continuar' : alarmMutation.isPending ? 'Activando...' : 'Activar ahora'}</button></div></div></div>}</div>
+  const confirmAlarm = async () => {
+    if (confirmStep === 1) {
+      setConfirmStep(2)
+      return
+    }
+
+    try {
+      const result = await alarmMutation.mutateAsync(Number(buildingId))
+      toast.success(`${t('commonAlarmsActivated')} ${result.devicesAffected} ${t('devices')}.`)
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : t('commonAlarmsActivationError'))
+    } finally {
+      setConfirmStep(0)
+    }
+  }
+
+  return (
+    <div className="space-y-6">
+      <BuildingHealthDashboard />
+
+      <section className="rounded-2xl border border-line bg-panel p-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p className="text-xs uppercase tracking-[0.22em] text-amber">{t('buildingSupervisor')}</p>
+            <h1 className="mt-1 text-2xl font-semibold text-white">{t('buildingManagement')}</h1>
+          </div>
+          <button type="button" onClick={() => setConfirmStep(1)} className="inline-flex items-center gap-2 rounded-xl bg-danger px-4 py-3 text-sm font-semibold text-white">
+            <BellRing className="h-4 w-4" />{t('activateCommonAlarms')}
+          </button>
+        </div>
+
+        <div className="mt-5 flex flex-col gap-3 md:flex-row">
+          <label className="flex flex-1 items-center gap-2 rounded-xl border border-line bg-canvas px-3 py-2 text-sm text-slate-400">
+            <Search className="h-4 w-4" />
+            <input value={search} onChange={(event) => { setSearch(event.target.value); setPage(0) }} placeholder={t('searchUnitResident')} className="w-full bg-transparent text-white outline-none" />
+          </label>
+          <label className="flex items-center gap-2 rounded-xl border border-line bg-canvas px-3 py-2 text-sm text-slate-300">
+            <Filter className="h-4 w-4" />
+            <select value={filter} onChange={(event) => { setFilter(event.target.value); setPage(0) }} className="bg-transparent outline-none" aria-label={t('filterUnitsByStatus')}>
+              <option value="ALL">{t('all')}</option>
+              <option value="SAFE">{t('safe')}</option>
+              <option value="ALERT">{t('inAlert')}</option>
+              <option value="OFFLINE">{t('offline')}</option>
+            </select>
+          </label>
+        </div>
+
+        <div className="mt-4 overflow-x-auto">
+          <table className="min-w-full text-left text-sm">
+            <thead className="text-slate-500">
+              <tr className="border-b border-line">
+                <th className="py-3 pr-4">{t('b2bUnit')}</th>
+                <th className="py-3 pr-4">{t('b2bResident')}</th>
+                <th className="py-3 pr-4">{t('b2bStatus')}</th>
+                <th className="py-3 pr-4">{t('devices')}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {isLoading ? (
+                <tr><td colSpan={4} className="py-8 text-center text-slate-400">{t('loadingUnits')}</td></tr>
+              ) : visible.length === 0 ? (
+                <tr><td colSpan={4} className="py-8 text-center text-slate-400">{t('noUnitsMatch')}</td></tr>
+              ) : visible.map((unit) => (
+                <tr key={unit.id} className="border-b border-line">
+                  <td className="py-3 pr-4 font-medium text-white">{unit.unit}</td>
+                  <td className="py-3 pr-4 text-slate-300">{unit.resident}</td>
+                  <td className="py-3 pr-4"><span className={`rounded-full px-2 py-1 text-xs ${unit.status === 'ALERT' ? 'bg-danger/15 text-red-200' : unit.status === 'OFFLINE' ? 'bg-warning/15 text-amber' : 'bg-success/15 text-green-200'}`}>{unit.status === 'SAFE' ? t('safe') : unit.status === 'ALERT' ? t('inAlert') : t('offline')}</span></td>
+                  <td className="py-3 pr-4 text-slate-300">{unit.devices}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <div className="mt-4 flex items-center justify-between text-sm text-slate-400">
+          <span>{filtered.length} {t('units')}</span>
+          <div className="flex items-center gap-2">
+            <button type="button" disabled={page === 0} onClick={() => setPage((current) => current - 1)} className="rounded-lg border border-line p-2 disabled:opacity-40" aria-label={t('previousPage')}><ChevronLeft className="h-4 w-4" /></button>
+            <span>{page + 1}</span>
+            <button type="button" disabled={(page + 1) * pageSize >= filtered.length} onClick={() => setPage((current) => current + 1)} className="rounded-lg border border-line p-2 disabled:opacity-40" aria-label={t('nextPage')}><ChevronRight className="h-4 w-4" /></button>
+          </div>
+        </div>
+      </section>
+
+      <section className="rounded-2xl border border-line bg-panel p-5" aria-labelledby="bulk-upload-title">
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <h2 id="bulk-upload-title" className="font-semibold text-white">{t('bulkDeviceRegistration')}</h2>
+            <p className="mt-1 text-sm text-slate-400">{t('bulkUploadDescription')}</p>
+          </div>
+          <FileJson className="h-6 w-6 text-amber" aria-hidden="true" />
+        </div>
+
+        <div className="mt-4 grid gap-3 sm:grid-cols-[160px_1fr]">
+          <label className="text-sm text-slate-300">{t('buildingId')}<input type="number" min="1" value={buildingId} onChange={(event) => setBuildingId(event.target.value)} className="mt-1 w-full rounded-lg border border-line bg-canvas px-3 py-2 text-white" /></label>
+          <label className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-line p-6 text-sm text-slate-300 hover:border-amber hover:text-amber">
+            <Upload className="h-5 w-5" />{selectedFile?.name ?? t('selectCsvJson')}
+            <input type="file" accept=".csv,.json,application/json,text/csv" onChange={(event) => { const file = event.target.files?.[0]; if (file) void parseFile(file) }} className="sr-only" aria-label={t('selectCsvJson')} />
+          </label>
+        </div>
+        <p className="mt-3 text-xs text-slate-400">
+          {t('csvColumnsHelp')}{' '}
+          <a href={`data:text/csv;charset=utf-8,${encodeURIComponent(csvTemplate)}`} download="quakexit-devices-template.csv" className="font-medium text-amber underline">
+            {t('downloadTemplate')}
+          </a>
+        </p>
+
+        {fileError && <p className="mt-4 rounded-lg border border-danger/40 bg-danger/10 p-3 text-sm text-red-200" role="alert">{fileError}</p>}
+        {preview.length > 0 && (
+          <div className="mt-4 space-y-2" aria-live="polite">
+            <p className="text-sm text-slate-300">
+              {preview.filter((row) => !row.error).length} {t('validRows')} · {preview.filter((row) => row.error).length} {t('invalidRows')}
+            </p>
+            {preview.map((row) => (
+              <div key={row.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-canvas p-3 text-sm">
+                <span className="text-slate-300">{t('row')} {row.line} · {row.deviceCode || t('noDeviceCode')} · {row.alias || t('noAlias')} · {row.macAddress || t('noMacAddress')}</span>
+                {row.error ? <span className="flex items-center gap-1 text-red-300"><AlertTriangle className="h-4 w-4 shrink-0" />{row.error}</span> : <span className="text-success">{t('ready')}</span>}
+              </div>
+            ))}
+          </div>
+        )}
+        {serverInvalidRows.length > 0 && (
+          <p className="mt-4 rounded-lg border border-danger/40 bg-danger/10 p-3 text-sm text-red-200" role="alert">
+            {t('serverRejectedRows')} {serverInvalidRows.join(', ')}
+          </p>
+        )}
+        <button type="button" onClick={() => void submitCsv()} disabled={!canSubmitFile || isRegistering} className="mt-4 rounded-xl bg-amber px-4 py-2.5 text-sm font-semibold text-slate-950 disabled:cursor-not-allowed disabled:opacity-50">
+          {isRegistering ? t('registering') : t('registerDevicesFromFile')}
+        </button>
+      </section>
+
+      {confirmStep > 0 && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 p-4" role="dialog" aria-modal="true" aria-labelledby="alarm-title">
+          <div className="w-full max-w-md rounded-2xl border border-line bg-panel p-6">
+            <AlertTriangle className="h-7 w-7 text-danger" aria-hidden="true" />
+            <h2 id="alarm-title" className="mt-4 text-lg font-semibold text-white">{confirmStep === 1 ? t('activateCommonAlarms') : t('finalConfirmation')}</h2>
+            <p className="mt-2 text-sm text-slate-300">{confirmStep === 1 ? t('commonAlarmsWarning') : t('confirmBuildingWideAlarm')}</p>
+            <div className="mt-6 flex justify-end gap-3">
+              <button type="button" onClick={() => setConfirmStep(0)} className="rounded-xl border border-line px-4 py-2 text-sm text-slate-300">{t('cancel')}</button>
+              <button type="button" onClick={() => void confirmAlarm()} disabled={alarmMutation.isPending} className="rounded-xl bg-danger px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">{confirmStep === 1 ? t('continue') : alarmMutation.isPending ? t('activating') : t('activateNow')}</button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  )
 }

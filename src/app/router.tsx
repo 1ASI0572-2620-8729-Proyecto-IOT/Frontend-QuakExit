@@ -33,7 +33,7 @@ export const router = createBrowserRouter([
       {
         path: 'building-admin',
         element: (
-          <RoleRoute allowedRoles={['BUILDING_ADMIN', 'B2B_ADMIN', 'SYSTEM_ADMIN']}>
+          <RoleRoute allowedRoles={['B2B_SUPERVISOR', 'BUILDING_ADMIN', 'B2B_ADMIN', 'SYSTEM_ADMIN']}>
             <BuildingAdminPage />
           </RoleRoute>
         ),

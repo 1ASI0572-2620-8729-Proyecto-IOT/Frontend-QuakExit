@@ -25,7 +25,7 @@ http.interceptors.request.use((config) => appendAuthToken(config))
 
 http.interceptors.response.use(
   (response) => response,
-  async (error: AxiosError<{ message?: string; fieldErrors?: Array<{ field: string; message: string }> }>) => {
+  async (error: AxiosError<{ message?: string; fieldErrors?: Array<{ field: string; message: string }>; invalidRows?: number[] }>) => {
     const status = error.response?.status ?? 500
     const request = error.config as RetryableRequestConfig | undefined
     const refreshToken = useAuthStore.getState().refreshToken
@@ -67,6 +67,7 @@ http.interceptors.response.use(
         status,
         message,
         fieldErrors,
+        invalidRows: error.response?.data?.invalidRows,
       }),
     )
   },
