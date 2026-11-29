@@ -4,11 +4,12 @@ import { Link } from 'react-router-dom'
 import { toast } from 'sonner'
 
 import { useI18n } from '../i18n/I18nProvider'
+import { translateDeviceState } from '../i18n/formatters'
 import { deviceService } from '../services/deviceService'
 import type { DeviceRecord } from '../types/device'
 
 export function DevicesPage() {
-  const { locale } = useI18n()
+  const { locale, t } = useI18n()
   const isEnglish = locale === 'en'
   const [devices, setDevices] = useState<DeviceRecord[]>([])
   const [search, setSearch] = useState('')
@@ -86,7 +87,7 @@ export function DevicesPage() {
               <tr key={device.id} className="border-b border-line">
                 <td className="py-3 pr-4 font-medium text-white"><Link to={`/devices/${device.id}`} className="hover:text-amber hover:underline">{device.alias}</Link></td>
                 <td className="py-3 pr-4 text-slate-300">{device.deviceCode}</td>
-                <td className="py-3 pr-4"><span className={`rounded-full px-2 py-1 text-xs font-medium ${device.status === 'ALERT' ? 'bg-danger/10 text-red-200' : device.status === 'SLEEPING' ? 'bg-info/10 text-blue-200' : 'bg-success/10 text-green-200'}`}>{device.status}</span></td>
+                <td className="py-3 pr-4"><span className={`rounded-full px-2 py-1 text-xs font-medium ${device.status === 'ALERT' ? 'bg-danger/10 text-red-200' : device.status === 'SLEEPING' ? 'bg-info/10 text-blue-200' : 'bg-success/10 text-green-200'}`}>{translateDeviceState(device.status, t)}</span></td>
                 <td className="py-3 pr-4"><div className="flex items-center gap-2"><div className="h-2.5 w-20 overflow-hidden rounded-full bg-panelMuted"><div className={`h-full ${device.battery < 30 ? 'bg-danger' : device.battery < 60 ? 'bg-warning' : 'bg-success'}`} style={{ width: `${device.battery}%` }} /></div><span className="text-slate-300">{device.battery}%</span></div></td>
               </tr>
             ))}

@@ -15,33 +15,15 @@ import { ApiError } from '../types/api-error'
 
 const draftKey = 'quakexit-registration-draft'
 
-const phoneCodes = [
-  ['+51', 'Perú'],
-  ['+54', 'Argentina'],
-  ['+55', 'Brasil'],
-  ['+56', 'Chile'],
-  ['+57', 'Colombia'],
-  ['+58', 'Venezuela'],
-  ['+591', 'Bolivia'],
-  ['+593', 'Ecuador'],
-  ['+595', 'Paraguay'],
-  ['+598', 'Uruguay'],
-  ['+1', 'Estados Unidos / Canadá'],
-  ['+52', 'México'],
-  ['+34', 'España'],
-  ['+33', 'Francia'],
-  ['+39', 'Italia'],
-  ['+44', 'Reino Unido'],
-  ['+49', 'Alemania'],
-  ['+351', 'Portugal'],
-  ['+7', 'Rusia / Kazajistán'],
-  ['+81', 'Japón'],
-  ['+82', 'Corea del Sur'],
-  ['+86', 'China'],
-  ['+91', 'India'],
-  ['+61', 'Australia'],
-  ['+64', 'Nueva Zelanda'],
-] as const
+const phoneCodes: Array<[string, string[]]> = [
+  ['+51', ['PE']], ['+54', ['AR']], ['+55', ['BR']], ['+56', ['CL']],
+  ['+57', ['CO']], ['+58', ['VE']], ['+591', ['BO']], ['+593', ['EC']],
+  ['+595', ['PY']], ['+598', ['UY']], ['+1', ['US', 'CA']], ['+52', ['MX']],
+  ['+34', ['ES']], ['+33', ['FR']], ['+39', ['IT']], ['+44', ['GB']],
+  ['+49', ['DE']], ['+351', ['PT']], ['+7', ['RU', 'KZ']], ['+81', ['JP']],
+  ['+82', ['KR']], ['+86', ['CN']], ['+91', ['IN']], ['+61', ['AU']],
+  ['+64', ['NZ']],
+]
 
 const registrationSchema = z.object({
   propertyType: z.enum(['HOUSE', 'APARTMENT']),
@@ -103,6 +85,7 @@ const stepFields: Array<Array<keyof RegistrationForm>> = [
 export function RegisterPage() {
   const navigate = useNavigate()
   const { locale, setLocale, t } = useI18n()
+  const countryNames = new Intl.DisplayNames(locale === 'en' ? 'en' : 'es', { type: 'region' })
   const [step, setStep] = useState(0)
   const [showPassword, setShowPassword] = useState(false)
   const stepLabels = [t('stepProperty'), t('stepRole'), t('stepAccount')]
@@ -168,7 +151,7 @@ export function RegisterPage() {
               type="button"
               onClick={() => setLocale('es')}
               className={`rounded-full px-2 py-1 text-xs font-medium transition ${locale === 'es' ? 'bg-amber text-slate-950' : 'text-slate-300'}`}
-              aria-label="Cambiar a español"
+              aria-label={t('switchToSpanish')}
             >
               {t('languageEs')}
             </button>
@@ -176,16 +159,16 @@ export function RegisterPage() {
               type="button"
               onClick={() => setLocale('en')}
               className={`rounded-full px-2 py-1 text-xs font-medium transition ${locale === 'en' ? 'bg-amber text-slate-950' : 'text-slate-300'}`}
-              aria-label="Switch to English"
+              aria-label={t('switchToEnglish')}
             >
               {t('languageEn')}
             </button>
           </div>
 
-          <ShieldCheck className="h-7 w-7 shrink-0 text-success" aria-label="Registro protegido" />
+          <ShieldCheck className="h-7 w-7 shrink-0 text-success" aria-label={t('secureRegistration')} />
         </div>
 
-        <ol className="mb-10 grid grid-cols-3 gap-2" aria-label="Progreso del registro">
+        <ol className="mb-10 grid grid-cols-3 gap-2" aria-label={t('registrationProgress')}>
           {stepLabels.map((label, index) => (
             <li key={label} className="flex items-center gap-2 text-xs text-slate-400">
               <span className={`flex h-7 w-7 items-center justify-center rounded-full border ${index <= step ? 'border-amber bg-amber text-slate-950' : 'border-line'}`}>
@@ -260,9 +243,9 @@ export function RegisterPage() {
                     <span className="mb-2 block text-sm text-slate-300">{t('phone')}</span>
                     <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,2fr)] gap-2">
                       <select {...register('phoneCode')} className="rounded-xl border border-line bg-canvas px-3 py-3 text-white focus:border-amber focus:outline-none" aria-label={t('phoneCountry')}>
-                        {phoneCodes.map(([code, country]) => (
+                        {phoneCodes.map(([code, countries]) => (
                           <option key={code} value={code}>
-                            {code} ({country})
+                            {code} ({countries.map((country) => countryNames.of(country)).join(' / ')})
                           </option>
                         ))}
                       </select>

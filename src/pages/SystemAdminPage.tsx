@@ -6,19 +6,19 @@ import { toast } from 'sonner'
 import { useI18n } from '../i18n/I18nProvider'
 import { adminService } from '../services/adminService'
 
-const defaultLayout = JSON.stringify({
-  levels: [{ floor: 1, name: 'Piso 1', rooms: [{ name: 'Sala', type: 'SPACE', deviceIds: [] }] }],
+const createDefaultLayout = (floorName: string, spaceName: string) => JSON.stringify({
+  levels: [{ floor: 1, name: floorName, rooms: [{ name: spaceName, type: 'SPACE', deviceIds: [] }] }],
 }, null, 2)
 
 export function SystemAdminPage() {
   const queryClient = useQueryClient()
-  const { locale } = useI18n()
+  const { locale, t } = useI18n()
   const isEnglish = locale === 'en'
   const { data: buildings = [] } = useQuery({ queryKey: ['admin', 'buildings'], queryFn: adminService.listBuildings })
   const { data: users = [] } = useQuery({ queryKey: ['admin', 'users'], queryFn: adminService.listUsers })
   const [building, setBuilding] = useState({ name: '', address: '', district: '', city: '', totalFloors: '1' })
   const [unit, setUnit] = useState({ buildingId: '', unit: '', residentId: '' })
-  const [layout, setLayout] = useState(defaultLayout)
+  const [layout, setLayout] = useState(() => createDefaultLayout(`${t('floor')} 1`, t('space')))
   const [isSaving, setIsSaving] = useState(false)
 
   const createBuilding = async (event: React.FormEvent) => {

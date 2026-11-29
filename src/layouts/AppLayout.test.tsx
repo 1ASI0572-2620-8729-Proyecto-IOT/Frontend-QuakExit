@@ -4,6 +4,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { I18nProvider } from '../i18n/I18nProvider'
+import { HomeTwin } from '../features/home-twin/HomeTwin'
 import { useAuthStore } from '../store/authStore'
 import { AppLayout } from './AppLayout'
 
@@ -29,7 +30,7 @@ describe('AppLayout language switcher', () => {
         <MemoryRouter initialEntries={['/devices']}>
           <Routes>
             <Route element={<AppLayout />}>
-              <Route path="/devices" element={<p>Devices screen</p>} />
+              <Route path="/devices" element={<HomeTwin />} />
             </Route>
             <Route path="/login" element={<p>Login screen</p>} />
           </Routes>
@@ -38,9 +39,11 @@ describe('AppLayout language switcher', () => {
     )
 
     expect(screen.getByText('Panel operativo')).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'Switch to English' }))
+    expect(screen.getByText('Evacuación preparada')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Cambiar a inglés' }))
 
     expect(screen.getByText('Operations panel')).toBeInTheDocument()
+    expect(screen.getByText('Evacuation ready')).toBeInTheDocument()
     expect(screen.getAllByRole('link', { name: 'Devices' })).toHaveLength(2)
     expect(window.localStorage.getItem('quakexit-locale')).toBe('en')
 

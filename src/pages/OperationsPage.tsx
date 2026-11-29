@@ -12,6 +12,7 @@ import {
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
+import { useI18n } from "../i18n/I18nProvider";
 import { getAuditRecords } from "../services/auditService";
 import {
   acknowledgeMaintenanceAlert,
@@ -42,38 +43,7 @@ import type {
 
 type Tab = "notifications" | "audit" | "reports" | "maintenance";
 type ReportKind = "sismos" | "simulacros" | "dispositivos" | "falsas-alarmas";
-
-const tabs: Array<{
-  id: Tab;
-  label: string;
-  description: string;
-  icon: typeof Bell;
-}> = [
-  {
-    id: "notifications",
-    label: "Notificaciones",
-    description: "Configura avisos y consulta sus envíos",
-    icon: Bell,
-  },
-  {
-    id: "audit",
-    label: "Auditoría",
-    description: "Revisa quién hizo cada cambio",
-    icon: ClipboardList,
-  },
-  {
-    id: "reports",
-    label: "Reportes",
-    description: "Consulta el historial del sistema",
-    icon: FileBarChart,
-  },
-  {
-    id: "maintenance",
-    label: "Mantenimiento",
-    description: "Atiende dispositivos con problemas",
-    icon: Wrench,
-  },
-];
+type Translator = ReturnType<typeof useI18n>["t"];
 
 const emptyPreferences: NotificationPreferences = {
   push: true,
@@ -89,10 +59,14 @@ const emptyPreferences: NotificationPreferences = {
 const normalizeRows = <T,>(
   response: { content?: T[]; items?: T[]; data?: T[] } | undefined,
 ) => response?.content ?? response?.items ?? response?.data ?? [];
-const formatDate = (value?: string) =>
-  value ? new Date(value).toLocaleString("es-PE") : "Sin fecha";
-
 export function OperationsPage() {
+  const { t } = useI18n();
+  const tabs: Array<{ id: Tab; label: string; description: string; icon: typeof Bell }> = [
+    { id: "notifications", label: t("notificationTab"), description: t("configureNotifications"), icon: Bell },
+    { id: "audit", label: t("auditTab"), description: t("auditTabDescription"), icon: ClipboardList },
+    { id: "reports", label: t("reportsTab"), description: t("reportsTabDescription"), icon: FileBarChart },
+    { id: "maintenance", label: t("maintenanceTab"), description: t("maintenanceTabDescription"), icon: Wrench },
+  ];
   const [tab, setTab] = useState<Tab>("notifications");
   const [, setPage] = useState(0);
   const [size] = useState(10);
@@ -163,43 +137,43 @@ export function OperationsPage() {
     mutationFn: updateNotificationPreferences,
     onSuccess: (data) => {
       queryClient.setQueryData(["notification-preferences"], data);
-      toast.success("Preferencias actualizadas.");
+      toast.success(t("preferencesUpdated"));
     },
-    onError: () => toast.error("No se pudieron actualizar las preferencias."),
+    onError: () => toast.error(t("preferencesUpdateError")),
   });
   const pushTokenMutation = useMutation({
     mutationFn: registerPushToken,
     onSuccess: (data) => {
       setToken("");
       setTokenId(String(data.id));
-      toast.success("Token push registrado.");
+      toast.success(t("pushTokenRegistered"));
     },
-    onError: () => toast.error("No se pudo registrar el token push."),
+    onError: () => toast.error(t("pushTokenRegisterError")),
   });
   const deactivateTokenMutation = useMutation({
     mutationFn: (id: string) => deactivatePushToken(id),
     onSuccess: () => {
       setTokenId("");
-      toast.success("Token push desactivado.");
+      toast.success(t("pushTokenDeactivated"));
     },
-    onError: () => toast.error("No se pudo desactivar el token push."),
+    onError: () => toast.error(t("pushTokenDeactivateError")),
   });
   const acknowledgeMutation = useMutation({
     mutationFn: acknowledgeMaintenanceAlert,
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["maintenance-alerts"] });
-      toast.success("Alerta reconocida.");
+      toast.success(t("alertAcknowledged"));
     },
-    onError: () => toast.error("No se pudo reconocer la alerta."),
+    onError: () => toast.error(t("alertAcknowledgeError")),
   });
   const resolveMutation = useMutation({
     mutationFn: ({ id, note }: { id: string | number; note: string }) =>
       resolveMaintenanceAlert(id, note),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["maintenance-alerts"] });
-      toast.success("Alerta resuelta.");
+      toast.success(t("alertResolved"));
     },
-    onError: () => toast.error("No se pudo resolver la alerta."),
+    onError: () => toast.error(t("alertResolveError")),
   });
 
   const updatePreference = (key: keyof NotificationPreferences) => {
@@ -224,21 +198,19 @@ export function OperationsPage() {
     <div className="operations-page space-y-6">
       <header>
         <p className="text-xs uppercase tracking-[0.22em] text-amber">
-          Centro operativo
+          {t("operationsCenter")}
         </p>
         <h1 className="mt-2 text-3xl font-semibold text-amber">
-          Auditoría, avisos y reportes
+          {t("auditNotificationsReports")}
         </h1>
         <p className="mt-2 max-w-3xl text-sm text-slate-600">
-          Este es el centro de seguimiento de QuakExit. Aquí no se inicia un
-          simulacro: puedes configurar cómo recibir avisos, consultar el
-          historial y atender alertas técnicas de tus dispositivos.
+          {t("operationsIntro")}
         </p>
       </header>
 
       <nav
         className="grid gap-2 rounded-2xl border border-slate-200 bg-white p-2 shadow-sm sm:grid-cols-4"
-        aria-label="Módulos operativos"
+        aria-label={t("operationsModules")}
       >
         {tabs.map(({ id, label, description, icon: Icon }) => (
           <button
@@ -280,6 +252,7 @@ export function OperationsPage() {
           applyFilters={applyFilters}
           rows={normalizeRows(notificationsQuery.data)}
           loadingRows={notificationsQuery.isLoading}
+          t={t}
         />
       )}
       {tab === "audit" && (
@@ -289,6 +262,7 @@ export function OperationsPage() {
           applyFilters={applyFilters}
           rows={normalizeRows(auditQuery.data)}
           loading={auditQuery.isLoading}
+          t={t}
         />
       )}
       {tab === "reports" && (
@@ -300,6 +274,7 @@ export function OperationsPage() {
           rows={normalizeRows(reportQuery.data)}
           summary={summaryQuery.data}
           loading={reportQuery.isLoading || summaryQuery.isLoading}
+          t={t}
         />
       )}
       {tab === "maintenance" && (
@@ -316,6 +291,7 @@ export function OperationsPage() {
           loadingAction={
             acknowledgeMutation.isPending || resolveMutation.isPending
           }
+          t={t}
         />
       )}
     </div>
@@ -338,6 +314,7 @@ function NotificationsPanel({
   applyFilters,
   rows,
   loadingRows,
+  t,
 }: {
   preferences: NotificationPreferences;
   onToggle: (key: keyof NotificationPreferences) => void;
@@ -357,16 +334,17 @@ function NotificationsPanel({
   ) => void;
   rows: Array<Record<string, unknown>>;
   loadingRows: boolean;
+  t: Translator;
 }) {
   const preferenceLabels: Array<[keyof NotificationPreferences, string]> = [
     ["push", "Push"],
     ["sms", "SMS"],
     ["whatsapp", "WhatsApp"],
-    ["earthquakes", "Sismos"],
-    ["emergencies", "Emergencias"],
-    ["bulkAlarms", "Alarmas masivas"],
-    ["lowBattery", "Batería baja"],
-    ["deviceOffline", "Dispositivo desconectado"],
+    ["earthquakes", t("earthquakes")],
+    ["emergencies", t("emergencies")],
+    ["bulkAlarms", t("bulkAlarms")],
+    ["lowBattery", t("lowBattery")],
+    ["deviceOffline", t("deviceOffline")],
   ];
   return (
     <div className="grid gap-6 xl:grid-cols-[0.8fr_1.2fr]">
@@ -374,7 +352,7 @@ function NotificationsPanel({
         <section className="rounded-2xl border border-line bg-panel p-5 text-white">
           <div className="flex items-center gap-2">
             <Settings2 className="h-5 w-5 text-amber" />
-            <h2 className="font-semibold">Preferencias de aviso</h2>
+            <h2 className="font-semibold">{t("notificationPreferences")}</h2>
           </div>
           <div className="mt-4 grid gap-2">
             {preferenceLabels.map(([key, label]) => (
@@ -398,20 +376,18 @@ function NotificationsPanel({
           <div className="flex items-center gap-2">
             <KeyRound className="h-5 w-5 text-slate-700" />
             <h2 className="font-semibold text-slate-900">
-              Notificaciones push del móvil
+              {t("mobilePushNotifications")}
             </h2>
           </div>
           <p className="mt-2 text-sm text-slate-500">
-            Registra el token que entrega tu aplicación móvil para recibir
-            avisos push. Después de registrarlo, conserva el ID devuelto si
-            necesitas desactivarlo.
+            {t("registerMobilePushToken")}
           </p>
           <label className="mt-4 block text-xs font-medium text-slate-600">
-            Token del dispositivo móvil
+            {t("mobileDeviceToken")}
             <input
               value={token}
               onChange={(event) => setToken(event.target.value)}
-              placeholder="Pega aquí el token push"
+              placeholder={t("pastePushToken")}
               className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm"
             />
           </label>
@@ -421,11 +397,11 @@ function NotificationsPanel({
             disabled={!token || loading}
             className="mt-3 rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
           >
-            Registrar token
+            {t("registerToken")}
           </button>
           <div className="mt-4 flex gap-2">
             <label className="min-w-0 flex-1 text-xs font-medium text-slate-600">
-              ID del token registrado
+              {t("registeredTokenId")}
               <input
                 value={tokenId}
                 onChange={(event) => setTokenId(event.target.value)}
@@ -439,7 +415,7 @@ function NotificationsPanel({
               disabled={!tokenId || loading}
               className="self-end rounded-xl border border-danger/40 px-3 py-2 text-sm font-semibold text-red-700 disabled:opacity-50"
             >
-              Desactivar
+              {t("deactivate")}
             </button>
           </div>
         </section>
@@ -448,10 +424,10 @@ function NotificationsPanel({
         <div className="flex items-center justify-between gap-3">
           <div>
             <h2 className="font-semibold text-slate-900">
-              Historial de notificaciones
+              {t("notificationHistory")}
             </h2>
             <p className="text-sm text-slate-500">
-              Filtra envíos, reintentos y simulaciones.
+              {t("filterNotificationHistory")}
             </p>
           </div>
           <Bell className="h-5 w-5 text-amber" />
@@ -473,7 +449,7 @@ function NotificationsPanel({
             }
             className="rounded-lg border border-slate-200 bg-slate-50 px-2 py-2 text-sm"
           >
-            <option value="">Canal</option>
+            <option value="">{t("channel")}</option>
             <option value="PUSH">Push</option>
             <option value="SMS">SMS</option>
             <option value="WHATSAPP">WhatsApp</option>
@@ -491,11 +467,11 @@ function NotificationsPanel({
             }
             className="rounded-lg border border-slate-200 bg-slate-50 px-2 py-2 text-sm"
           >
-            <option value="">Estado</option>
-            <option value="SENT">Enviada</option>
-            <option value="FAILED">Fallida</option>
-            <option value="RETRIED">Reintentada</option>
-            <option value="SIMULATION">Simulación</option>
+            <option value="">{t("status")}</option>
+            <option value="SENT">{t("sent")}</option>
+            <option value="FAILED">{t("failed")}</option>
+            <option value="RETRIED">{t("retried")}</option>
+            <option value="SIMULATION">{t("simulation")}</option>
           </select>
           <input
             type="date"
@@ -514,13 +490,14 @@ function NotificationsPanel({
             className="inline-flex items-center justify-center gap-2 rounded-lg bg-slate-900 px-3 py-2 text-sm font-semibold text-white"
           >
             <Filter className="h-4 w-4" />
-            Aplicar
+            {t("apply")}
           </button>
         </form>
         <DataTable
           rows={rows}
           loading={loadingRows}
           columns={["channel", "type", "status", "message", "createdAt"]}
+          t={t}
         />
       </section>
     </div>
@@ -533,6 +510,7 @@ function AuditPanel({
   applyFilters,
   rows,
   loading,
+  t,
 }: {
   filters: AuditFilters;
   setFilters: (value: AuditFilters) => void;
@@ -542,21 +520,22 @@ function AuditPanel({
   ) => void;
   rows: Array<Record<string, unknown>>;
   loading: boolean;
+  t: Translator;
 }) {
   return (
     <section className="rounded-2xl border border-slate-200 bg-white p-5">
       <PanelTitle
         icon={ClipboardList}
-        title="Auditoría del sistema"
-        description="Consulta qué usuario o proceso realizó una acción y cuándo ocurrió."
+        title={t("systemAudit")}
+        description={t("auditDescription")}
       />
       <form
         onSubmit={(event) => applyFilters(event, () => undefined)}
         className="mt-5 grid gap-2 sm:grid-cols-3 lg:grid-cols-6"
       >
         <input
-          aria-label="ID de usuario"
-          placeholder="ID de usuario"
+          aria-label={t("userId")}
+          placeholder={t("userId")}
           value={filters.userId ?? ""}
           onChange={(event) =>
             setFilters({
@@ -568,8 +547,8 @@ function AuditPanel({
           className="field"
         />
         <input
-          aria-label="Acción"
-          placeholder="Acción (opcional)"
+          aria-label={t("action")}
+          placeholder={t("optionalAction")}
           value={filters.action ?? ""}
           onChange={(event) =>
             setFilters({
@@ -581,8 +560,8 @@ function AuditPanel({
           className="field"
         />
         <input
-          aria-label="Tipo de entidad"
-          placeholder="Tipo de entidad"
+          aria-label={t("entityType")}
+          placeholder={t("entityType")}
           value={filters.entityType ?? ""}
           onChange={(event) =>
             setFilters({
@@ -594,7 +573,7 @@ function AuditPanel({
           className="field"
         />
         <input
-          aria-label="Desde"
+          aria-label={t("from")}
           type="date"
           value={filters.from ?? ""}
           onChange={(event) =>
@@ -607,7 +586,7 @@ function AuditPanel({
           className="field"
         />
         <input
-          aria-label="Hasta"
+          aria-label={t("until")}
           type="date"
           value={filters.to ?? ""}
           onChange={(event) =>
@@ -623,13 +602,14 @@ function AuditPanel({
           type="submit"
           className="rounded-lg bg-slate-900 px-3 py-2 text-sm font-semibold text-white"
         >
-          Filtrar
+          {t("filter")}
         </button>
       </form>
       <DataTable
         rows={rows}
         loading={loading}
         columns={["action", "entityType", "userName", "entityId", "createdAt"]}
+        t={t}
       />
     </section>
   );
@@ -643,6 +623,7 @@ function ReportsPanel({
   rows,
   summary,
   loading,
+  t,
 }: {
   kind: ReportKind;
   setKind: (value: ReportKind) => void;
@@ -655,19 +636,20 @@ function ReportsPanel({
     totalEvents?: number;
   };
   loading: boolean;
+  t: Translator;
 }) {
   return (
     <section className="space-y-5">
       <div className="grid gap-3 sm:grid-cols-3">
-        <Kpi label="Dispositivos activos" value={summary?.activeDevices} />
-        <Kpi label="Alertas activas" value={summary?.activeAlerts} />
-        <Kpi label="Total de eventos" value={summary?.totalEvents} />
+        <Kpi label={t("activeDevices")} value={summary?.activeDevices} />
+        <Kpi label={t("activeAlerts")} value={summary?.activeAlerts} />
+        <Kpi label={t("totalEvents")} value={summary?.totalEvents} />
       </div>
       <div className="rounded-2xl border border-slate-200 bg-white p-5">
         <PanelTitle
           icon={FileBarChart}
-          title="Reportes operativos"
-          description="Historial filtrable de sismos, simulacros, dispositivos y falsas alarmas."
+          title={t("operationalReports")}
+          description={t("reportsDescription")}
         />
         <div className="mt-5 flex flex-wrap gap-2">
           <select
@@ -675,10 +657,10 @@ function ReportsPanel({
             onChange={(event) => setKind(event.target.value as ReportKind)}
             className="field"
           >
-            <option value="sismos">Sismos</option>
-            <option value="simulacros">Simulacros</option>
-            <option value="dispositivos">Dispositivos</option>
-            <option value="falsas-alarmas">Falsas alarmas</option>
+            <option value="sismos">{t("earthquakes")}</option>
+            <option value="simulacros">{t("drills")}</option>
+            <option value="dispositivos">{t("devices")}</option>
+            <option value="falsas-alarmas">{t("falseAlarms")}</option>
           </select>
           <input
             type="date"
@@ -705,7 +687,7 @@ function ReportsPanel({
             className="field"
           />
           <input
-            placeholder="buildingId"
+            placeholder={t("buildingId")}
             value={filters.buildingId ?? ""}
             onChange={(event) =>
               setFilters({
@@ -728,6 +710,7 @@ function ReportsPanel({
             "severity",
             "createdAt",
           ]}
+          t={t}
         />
       </div>
     </section>
@@ -745,6 +728,7 @@ function MaintenancePanel({
   acknowledge,
   resolve,
   loadingAction,
+  t,
 }: {
   filters: MaintenanceFilters;
   setFilters: (value: MaintenanceFilters) => void;
@@ -759,13 +743,14 @@ function MaintenancePanel({
   acknowledge: (id: string | number) => void;
   resolve: (id: string | number, note: string) => void;
   loadingAction: boolean;
+  t: Translator;
 }) {
   return (
     <section className="rounded-2xl border border-slate-200 bg-white p-5">
       <PanelTitle
         icon={Wrench}
-        title="Alertas de mantenimiento"
-        description="Atiende batería baja y dispositivos desconectados."
+        title={t("maintenanceAlerts")}
+        description={t("maintenanceDescription")}
       />
       <form
         onSubmit={(event) => applyFilters(event, () => undefined)}
@@ -784,10 +769,10 @@ function MaintenancePanel({
           }
           className="field"
         >
-          <option value="">Estado</option>
-          <option value="OPEN">Abierta</option>
-          <option value="ACKNOWLEDGED">Reconocida</option>
-          <option value="RESOLVED">Resuelta</option>
+          <option value="">{t("status")}</option>
+          <option value="OPEN">{t("open")}</option>
+          <option value="ACKNOWLEDGED">{t("acknowledged")}</option>
+          <option value="RESOLVED">{t("resolved")}</option>
         </select>
         <select
           value={filters.type ?? ""}
@@ -801,23 +786,23 @@ function MaintenancePanel({
           }
           className="field"
         >
-          <option value="">Tipo</option>
-          <option value="LOW_BATTERY">Batería baja</option>
-          <option value="DEVICE_OFFLINE">Desconectado</option>
+          <option value="">{t("type")}</option>
+          <option value="LOW_BATTERY">{t("lowBattery")}</option>
+          <option value="DEVICE_OFFLINE">{t("disconnected")}</option>
         </select>
         <button
           type="submit"
           className="rounded-lg bg-slate-900 px-3 py-2 text-sm font-semibold text-white"
         >
-          Filtrar
+          {t("filter")}
         </button>
       </form>
       <div className="mt-5 space-y-3">
         {loading ? (
-          <p className="text-sm text-slate-500">Cargando alertas...</p>
+          <p className="text-sm text-slate-500">{t("loadingAlerts")}</p>
         ) : rows.length === 0 ? (
           <p className="rounded-xl bg-slate-50 p-4 text-sm text-slate-500">
-            No hay alertas con estos filtros.
+            {t("noAlertsForFilters")}
           </p>
         ) : (
           rows.map((row) => {
@@ -831,7 +816,7 @@ function MaintenancePanel({
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
                     <p className="font-semibold text-slate-900">
-                      {String(row.type ?? "Mantenimiento")}
+                      {localizedOperationValue(String(row.type ?? "MAINTENANCE"), t)}
                     </p>
                     <p className="mt-1 text-sm text-slate-500">
                       {String(
@@ -842,7 +827,7 @@ function MaintenancePanel({
                     </p>
                   </div>
                   <span className="rounded-full bg-amber/15 px-2 py-1 text-xs font-semibold text-amber-700">
-                    {status}
+                    {localizedOperationValue(status, t)}
                   </span>
                 </div>
                 {status !== "RESOLVED" && (
@@ -854,7 +839,7 @@ function MaintenancePanel({
                       className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 disabled:opacity-40"
                     >
                       <Check className="h-3.5 w-3.5" />
-                      Reconocer
+                      {t("acknowledge")}
                     </button>
                     <input
                       value={resolutionNote[id] ?? ""}
@@ -864,7 +849,7 @@ function MaintenancePanel({
                           [id]: event.target.value,
                         })
                       }
-                      placeholder="Nota de resolución"
+                      placeholder={t("resolutionNote")}
                       className="field min-w-48"
                     />
                     <button
@@ -878,7 +863,7 @@ function MaintenancePanel({
                       disabled={loadingAction}
                       className="rounded-lg bg-slate-900 px-3 py-2 text-xs font-semibold text-white disabled:opacity-40"
                     >
-                      Resolver
+                      {t("resolve")}
                     </button>
                   </div>
                 )}
@@ -910,6 +895,27 @@ function PanelTitle({
     </div>
   );
 }
+
+function localizedOperationValue(value: string, t: Translator) {
+  const labels: Record<string, Parameters<Translator>[0]> = {
+    OPEN: "open",
+    ACKNOWLEDGED: "acknowledged",
+    RESOLVED: "resolved",
+    LOW_BATTERY: "lowBattery",
+    DEVICE_OFFLINE: "disconnected",
+    MAINTENANCE: "maintenance",
+    SENT: "sent",
+    FAILED: "failed",
+    RETRIED: "retried",
+    SIMULATION: "simulation",
+    PUSH: "pushChannel",
+    SMS: "sms",
+    WHATSAPP: "whatsappChannel",
+    ACTIVE: "eventActive",
+  };
+  return labels[value] ? t(labels[value]) : value;
+}
+
 function Kpi({ label, value }: { label: string; value?: number }) {
   return (
     <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
@@ -926,18 +932,36 @@ function DataTable({
   rows,
   loading,
   columns,
+  t,
 }: {
   rows: Array<Record<string, unknown>>;
   loading: boolean;
   columns: string[];
+  t: Translator;
 }) {
+  const { locale } = useI18n();
+  const columnLabels: Record<string, Parameters<Translator>[0]> = {
+    action: "action",
+    entityType: "entityType",
+    userName: "userName",
+    entityId: "entityId",
+    createdAt: "createdAt",
+    channel: "channel",
+    type: "type",
+    status: "status",
+    message: "message",
+    deviceId: "deviceId",
+    buildingId: "buildingId",
+    magnitude: "magnitude",
+    severity: "severity",
+  };
   return (
     <div className="mt-5 overflow-x-auto">
       {loading ? (
-        <p className="p-4 text-sm text-slate-500">Cargando datos...</p>
+        <p className="p-4 text-sm text-slate-500">{t("loadingData")}</p>
       ) : rows.length === 0 ? (
         <p className="rounded-xl bg-slate-50 p-4 text-sm text-slate-500">
-          No hay registros para estos filtros.
+          {t("noRecordsForFilters")}
         </p>
       ) : (
         <table className="min-w-full text-left text-sm">
@@ -948,7 +972,7 @@ function DataTable({
                   key={column}
                   className="px-3 py-3 font-semibold text-slate-500"
                 >
-                  {column}
+                  {columnLabels[column] ? t(columnLabels[column]) : column}
                 </th>
               ))}
             </tr>
@@ -965,10 +989,12 @@ function DataTable({
                     className="max-w-64 px-3 py-3 text-slate-700"
                   >
                     {column === "createdAt"
-                      ? formatDate(String(row[column] ?? ""))
+                      ? row[column]
+                        ? new Date(String(row[column])).toLocaleString(locale === "en" ? "en-US" : "es-PE")
+                        : t("noDate")
                       : typeof row[column] === "object"
                         ? JSON.stringify(row[column])
-                        : String(row[column] ?? "--")}
+                        : localizedOperationValue(String(row[column] ?? "--"), t)}
                   </td>
                 ))}
               </tr>

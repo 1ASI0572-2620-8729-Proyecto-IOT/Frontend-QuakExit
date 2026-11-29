@@ -5,6 +5,7 @@ import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 
 import { useI18n } from '../i18n/I18nProvider'
+import { translateSubscriptionStatus } from '../i18n/formatters'
 import {
   subscriptionService,
   type BillingPeriod,
@@ -14,33 +15,35 @@ import {
 import { useCurrentSubscription } from "../hooks/useSubscription";
 import { useAuthStore } from "../store/authStore";
 
-const planDescriptions: Record<PlanCode, string> = {
-  CLOUD_ESSENTIAL: "Monitorea tu hogar y controla tus dispositivos esenciales.",
-  CLOUD_PLUS:
-    "Añade reportes, historial y herramientas avanzadas para tu hogar.",
-  CLOUD_BUILDING: "Gestiona edificios, residentes y registros masivos.",
-  CLOUD_ENTERPRISE:
-    "Integra múltiples edificios, analítica y soporte prioritario.",
+const planDescriptionKeys: Record<PlanCode, Parameters<ReturnType<typeof useI18n>['t']>[0]> = {
+  CLOUD_ESSENTIAL: "planEssentialDescription",
+  CLOUD_PLUS: "planPlusDescription",
+  CLOUD_BUILDING: "planBuildingDescription",
+  CLOUD_ENTERPRISE: "planEnterpriseDescription",
 };
 
-const featureLabels: Record<string, string> = {
-  MANUAL_SIMULATIONS: "Simulacros de vivienda",
-  COMMON_AREA_SIMULATIONS: "Simulacros de áreas comunes",
-  PROPERTY_CONFIGURATION: "Configuración de vivienda",
-  DEVICE_STATUS: "Estado de dispositivos",
-  DEVICE_CONTROL_BASIC: "Control básico de dispositivos",
-  BUILDING_MANAGEMENT: "Gestión de edificios",
-  RESIDENT_MANAGEMENT: "Gestión de residentes",
+const planNameKeys: Record<PlanCode, Parameters<ReturnType<typeof useI18n>['t']>[0]> = {
+  CLOUD_ESSENTIAL: "planEssentialName",
+  CLOUD_PLUS: "planPlusName",
+  CLOUD_BUILDING: "planBuildingName",
+  CLOUD_ENTERPRISE: "planEnterpriseName",
 };
 
-const formatPrice = (price: number | null, currency: string) =>
-  price === null ? "Consultar" : `${currency} ${price.toFixed(2)}`;
+const featureLabelKeys: Record<string, Parameters<ReturnType<typeof useI18n>['t']>[0]> = {
+  MANUAL_SIMULATIONS: "featureManualSimulations",
+  COMMON_AREA_SIMULATIONS: "featureCommonAreaSimulations",
+  PROPERTY_CONFIGURATION: "featurePropertyConfiguration",
+  DEVICE_STATUS: "featureDeviceStatus",
+  DEVICE_CONTROL_BASIC: "featureDeviceControl",
+  BUILDING_MANAGEMENT: "featureBuildingManagement",
+  RESIDENT_MANAGEMENT: "featureResidentManagement",
+};
 
 export function SubscriptionPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const user = useAuthStore((state) => state.user);
-  const { locale } = useI18n()
+  const { locale, t } = useI18n()
   const isEnglish = locale === 'en'
   const currentQuery = useCurrentSubscription();
   const renewalKey = user ? `quakexit-renewal-${user.id}` : null;
@@ -67,7 +70,6 @@ export function SubscriptionPage() {
       );
       return;
     }
-
     setIsSubmitting(true);
     try {
       const checkout = await subscriptionService.checkout({
@@ -163,8 +165,8 @@ export function SubscriptionPage() {
           <p className="text-xs uppercase tracking-[0.2em] text-success">{isEnglish ? 'Current subscription' : 'Suscripción actual'}</p>
           <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 className="text-xl font-semibold text-white">{current.planCode.replaceAll("_", " ")}</h2>
-              <p className="text-sm text-slate-400">{isEnglish ? 'Status' : 'Estado'}: {current.status} · {isEnglish ? 'Expires' : 'Vence'}: {new Date(current.expiresAt).toLocaleDateString(isEnglish ? 'en-US' : 'es-PE')}</p>
+              <h2 className="text-xl font-semibold text-white">{planNameKeys[current.planCode] ? t(planNameKeys[current.planCode]) : current.planCode.replaceAll("_", " ")}</h2>
+              <p className="text-sm text-slate-400">{isEnglish ? 'Status' : 'Estado'}: {translateSubscriptionStatus(current.status, t)} · {isEnglish ? 'Expires' : 'Vence'}: {new Date(current.expiresAt).toLocaleDateString(isEnglish ? 'en-US' : 'es-PE')}</p>
             </div>
             <button type="button" disabled={isSubmitting} onClick={() => void cancel()} className="rounded-xl border border-danger/40 px-4 py-2 text-sm font-semibold text-red-200 hover:bg-danger/10 disabled:opacity-50">{isEnglish ? 'Cancel' : 'Cancelar'}</button>
           </div>
@@ -196,9 +198,9 @@ export function SubscriptionPage() {
               onClick={() => setSelectedPlan(plan.code)}
               className={`text-left rounded-2xl border p-5 transition ${isSelected ? "border-amber bg-amber/10 shadow-[0_0_24px_rgba(245,185,66,0.12)]" : "border-line bg-panel hover:border-slate-500"}`}
             >
-              <p className="text-sm font-semibold text-white">{plan.name}</p>
+              <p className="text-sm font-semibold text-white">{t(planNameKeys[plan.code])}</p>
               <p className="mt-3 text-2xl font-semibold text-amber">
-                {formatPrice(price, plan.currency)}
+                {price === null ? t("consult") : `${plan.currency} ${price.toFixed(2)}`}
               </p>
               <p className="mt-1 text-xs text-slate-500">
                 {price === null
@@ -208,13 +210,13 @@ export function SubscriptionPage() {
                     : (isEnglish ? 'per year' : 'por año')}
               </p>
               <p className="mt-4 min-h-12 text-sm text-slate-300">
-                {planDescriptions[plan.code]}
+                {t(planDescriptionKeys[plan.code])}
               </p>
               <ul className="mt-5 space-y-2 text-xs text-slate-400">
-                {plan.features.filter((feature) => featureLabels[feature]).slice(0, 5).map((feature) => (
+                {plan.features.filter((feature) => featureLabelKeys[feature]).slice(0, 5).map((feature) => (
                   <li key={feature} className="flex gap-2">
                     <Check className="h-4 w-4 shrink-0 text-success" />
-                    {featureLabels[feature]}
+                    {t(featureLabelKeys[feature])}
                   </li>
                 ))}
               </ul>
@@ -231,7 +233,7 @@ export function SubscriptionPage() {
                 {isEnglish ? 'Selected plan' : 'Plan seleccionado'}
               </p>
               <h2 className="mt-1 text-xl font-semibold text-white">
-                {selected.name}
+                {t(planNameKeys[selected.code])}
               </h2>
             </div>
             <CreditCard className="h-6 w-6 text-amber" />

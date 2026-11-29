@@ -1,14 +1,16 @@
 import { Home, ShieldAlert, Wifi, Zap } from 'lucide-react'
 import { motion } from 'framer-motion'
+import { useI18n } from '../../i18n/I18nProvider'
 
 export function HomeTwin() {
+  const { t } = useI18n()
   return (
     <div className="space-y-4">
       <div className="rounded-[28px] border border-slate-200 bg-slate-50 p-4 shadow-soft">
         <div
           className="relative mx-auto h-[300px] w-full max-w-[540px] overflow-hidden rounded-2xl bg-gradient-to-b from-slate-100 to-slate-200"
           role="img"
-          aria-label="Casa"
+          aria-label={t('homeTwinImage')}
         >
           <motion.div
             className="absolute left-1/2 top-10 h-28 w-28 -translate-x-1/2 rounded-full bg-amber-200/70 blur-2xl"
@@ -55,16 +57,16 @@ export function HomeTwin() {
 
       <div className="mt-4 flex flex-wrap items-center gap-3 text-sm text-slate-600">
         <span className="inline-flex items-center gap-2 rounded-full bg-slate-100 px-2.5 py-1">
-          <Wifi className="h-4 w-4 text-emerald-500" /> Conectado
+          <Wifi className="h-4 w-4 text-emerald-500" /> {t('connected')}
         </span>
         <span className="inline-flex items-center gap-2 rounded-full bg-slate-100 px-2.5 py-1">
-          <Home className="h-4 w-4 text-sky-500" /> 8 zonas monitoreadas
+          <Home className="h-4 w-4 text-sky-500" /> {t('monitoredZones')}
         </span>
         <span className="inline-flex items-center gap-2 rounded-full bg-slate-100 px-2.5 py-1">
-          <ShieldAlert className="h-4 w-4 text-amber-500" /> Evacuaci?n preparada
+          <ShieldAlert className="h-4 w-4 text-amber-500" /> {t('evacuationReady')}
         </span>
         <span className="inline-flex items-center gap-2 rounded-full bg-slate-100 px-2.5 py-1">
-          <Zap className="h-4 w-4 text-red-500" /> 2 luces activas
+          <Zap className="h-4 w-4 text-red-500" /> {t('activeLights')}
         </span>
       </div>
     </div>

@@ -111,6 +111,103 @@ export type TranslationDictionary = {
   commonAlarmsWarning: string
   confirmBuildingWideAlarm: string
   cancel: string
+  loadingHomeConfig: string
+  securityResident: string
+  smsActive: string
+  smsInactive: string
+  phoneCode: string
+  sampleContactName: string
+  sampleRelationship: string
+  statusCritical: string
+  statusLow: string
+  statusOk: string
+  planEssentialName: string
+  planPlusName: string
+  planBuildingName: string
+  planEnterpriseName: string
+  consult: string
+  subscriptionActive: string
+  subscriptionCancelled: string
+  subscriptionExpired: string
+  subscriptionPending: string
+  operationsCenter: string
+  auditNotificationsReports: string
+  operationsIntro: string
+  notificationTab: string
+  configureNotifications: string
+  auditTab: string
+  auditTabDescription: string
+  reportsTab: string
+  reportsTabDescription: string
+  maintenanceTab: string
+  maintenanceTabDescription: string
+  operationsModules: string
+  notificationPreferences: string
+  mobilePushNotifications: string
+  registerMobilePushToken: string
+  mobileDeviceToken: string
+  pastePushToken: string
+  registerToken: string
+  registeredTokenId: string
+  deactivate: string
+  notificationHistory: string
+  filterNotificationHistory: string
+  channel: string
+  status: string
+  sent: string
+  failed: string
+  retried: string
+  simulation: string
+  apply: string
+  systemAudit: string
+  auditDescription: string
+  userId: string
+  action: string
+  optionalAction: string
+  entityType: string
+  from: string
+  until: string
+  filter: string
+  totalEvents: string
+  operationalReports: string
+  reportsDescription: string
+  earthquakes: string
+  drills: string
+  falseAlarms: string
+  maintenanceAlerts: string
+  maintenanceDescription: string
+  open: string
+  acknowledged: string
+  resolved: string
+  lowBattery: string
+  disconnected: string
+  loadingAlerts: string
+  noAlertsForFilters: string
+  maintenance: string
+  acknowledge: string
+  resolutionNote: string
+  resolve: string
+  loadingData: string
+  noRecordsForFilters: string
+  noDate: string
+  preferencesUpdated: string
+  preferencesUpdateError: string
+  pushTokenRegistered: string
+  pushTokenRegisterError: string
+  pushTokenDeactivated: string
+  pushTokenDeactivateError: string
+  alertAcknowledged: string
+  alertAcknowledgeError: string
+  alertResolved: string
+  alertResolveError: string
+  bulkAlarms: string
+  deviceOffline: string
+  activeDevices: string
+  message: string
+  createdAt: string
+  deviceId: string
+  userName: string
+  entityId: string
   activateNow: string
   activating: string
   fileEmpty: string
@@ -126,6 +223,189 @@ export type TranslationDictionary = {
   b2bResident: string
   b2bStatus: string
   logout: string
+  statusNormal: string
+  devicesOnline: string
+  minimumBattery: string
+  activeAlerts: string
+  lastConnection: string
+  locks: string
+  lights: string
+  accelerometer: string
+  monitoring: string
+  connected: string
+  home: string
+  digitalTwinHome: string
+  playEvacuation: string
+  iotServices: string
+  onlineStatus: string
+  emergencies: string
+  recentSeismicEvents: string
+  viewAlert: string
+  simulateSeismicReading: string
+  selectLinkedDevice: string
+  device: string
+  loadingDevices: string
+  noLinkedDevices: string
+  selectDevice: string
+  dateTime: string
+  accelerationX: string
+  accelerationY: string
+  accelerationZ: string
+  frequencyHz: string
+  batteryPercent: string
+  sending: string
+  sendReading: string
+  activeAlert: string
+  severity: string
+  maxAcceleration: string
+  smsNotificationsSent: string
+  reviewEvacuationRoutes: string
+  falseAlarmReason: string
+  close: string
+  falseAlarm: string
+  eventStatus: string
+  sms: string
+  seismicReadingSent: string
+  seismicReadingSendError: string
+  falseAlarmMarked: string
+  falseAlarmMarkError: string
+  stateOfHome: string
+  hubBatteries: string
+  devicesNeedAttention: string
+  batteryStatusUnavailable: string
+  emergencySupportNetwork: string
+  emergencyContacts: string
+  emergencyContactsLoadError: string
+  maxFiveContacts: string
+  internationalPhoneFormat: string
+  loadingContacts: string
+  noEmergencyContacts: string
+  name: string
+  relationshipOptional: string
+  receiveSmsNotifications: string
+  saving: string
+  addContact: string
+  saveContactError: string
+  invalidEmergencyContact: string
+  latestEarthquake: string
+  recordedMagnitude: string
+  epicenter: string
+  depth: string
+  occurred: string
+  now: string
+  minutesAgo: string
+  hoursAgo: string
+  earthquakesLoading: string
+  earthquakesRealtime: string
+  earthquakesLoadError: string
+  checkConnectionRetry: string
+  noRecentEarthquakes: string
+  noReportedEventsPeru: string
+  nationalMonitoring: string
+  cachedData: string
+  refreshInterval: string
+  refreshEarthquakes: string
+  magnitudeInPeru: string
+  chartType: string
+  barChart: string
+  lineChart: string
+  magnitude: string
+  homeTwinImage: string
+  monitoredZones: string
+  evacuationReady: string
+  activeLights: string
+  safeOperation: string
+  evacuationDrill: string
+  testEvacuationDevices: string
+  homeConfiguration: string
+  levelsAndDevices: string
+  evacuation: string
+  itemName: string
+  removeItem: string
+  unlocked: string
+  type: string
+  space: string
+  door: string
+  deviceIds: string
+  addItem: string
+  addLevel: string
+  floor: string
+  moveLevelUp: string
+  moveLevelDown: string
+  deleteFloor: string
+  deleteFloorConfirm: string
+  deleteItemConfirm: string
+  homeConfigLoadError: string
+  noLayoutConfigured: string
+  createHomeStructure: string
+  createMyLayout: string
+  destination: string
+  myHome: string
+  commonAreas: string
+  cancelEditing: string
+  save: string
+  edit: string
+  evacuationAlarmActive: string
+  devicesSimulationMode: string
+  simulationComplete: string
+  simulationFinishedIn30Seconds: string
+  devicesResponded: string
+  someDevicesDidNotRespond: string
+  simulationInProgress: string
+  startSimulation: string
+  startSimulationQuestion: string
+  simulationStartsFor30Seconds: string
+  confirmSimulation: string
+  planEssentialDescription: string
+  planPlusDescription: string
+  planBuildingDescription: string
+  planEnterpriseDescription: string
+  featureManualSimulations: string
+  featureCommonAreaSimulations: string
+  featurePropertyConfiguration: string
+  featureDeviceStatus: string
+  featureDeviceControl: string
+  featureBuildingManagement: string
+  featureResidentManagement: string
+  devicesLoadError: string
+  eventActive: string
+  eventDetected: string
+  eventResolved: string
+  eventFalseAlarm: string
+  severityCritical: string
+  severityHigh: string
+  severityMedium: string
+  severityLow: string
+  newSpace: string
+  alarmSoundActive: string
+  stateOnline: string
+  stateOffline: string
+  stateOpen: string
+  stateClosed: string
+  batteryLabel: string
+  pushChannel: string
+  whatsappChannel: string
+  mainNavigation: string
+  mobileMenu: string
+  openMenu: string
+  closeMenu: string
+  switchToSpanish: string
+  switchToEnglish: string
+  dashboardHeading: string
+  roleHomeowner: string
+  roleB2bAdmin: string
+  roleSystemAdmin: string
+  alertDescription: string
+  deviceStatusAlert: string
+  deviceStatusSleeping: string
+  lockLocked: string
+  lockUnlocked: string
+  lightOn: string
+  lightOff: string
+  powerNormal: string
+  powerDeepSleep: string
+  registrationProgress: string
+  noRole: string
 }
 
 export const translations: Record<Locale, TranslationDictionary> = {
@@ -240,6 +520,103 @@ export const translations: Record<Locale, TranslationDictionary> = {
     commonAlarmsWarning: 'Se notificará a todos los departamentos y se activarán las alarmas del edificio.',
     confirmBuildingWideAlarm: 'Esta acción afectará a todo el edificio. ¿Deseas continuar?',
     cancel: 'Cancelar',
+    loadingHomeConfig: 'Cargando configuración del hogar',
+    securityResident: 'Seguridad del residente',
+    smsActive: 'SMS activo',
+    smsInactive: 'SMS inactivo',
+    phoneCode: 'Código telefónico',
+    sampleContactName: 'Ej. María Pérez',
+    sampleRelationship: 'Ej. Madre, vecino',
+    statusCritical: 'Crítico',
+    statusLow: 'Bajo',
+    statusOk: 'Correcto',
+    planEssentialName: 'Cloud Essential',
+    planPlusName: 'Cloud Plus',
+    planBuildingName: 'Cloud Building',
+    planEnterpriseName: 'Cloud Enterprise',
+    consult: 'Consultar',
+    subscriptionActive: 'Activa',
+    subscriptionCancelled: 'Cancelada',
+    subscriptionExpired: 'Vencida',
+    subscriptionPending: 'Pendiente',
+    operationsCenter: 'Centro operativo',
+    auditNotificationsReports: 'Auditoría, avisos y reportes',
+    operationsIntro: 'Este es el centro de seguimiento de QuakExit. Aquí no se inicia un simulacro: puedes configurar cómo recibir avisos, consultar el historial y atender alertas técnicas de tus dispositivos.',
+    notificationTab: 'Notificaciones',
+    configureNotifications: 'Configura avisos y consulta sus envíos',
+    auditTab: 'Auditoría',
+    auditTabDescription: 'Revisa quién hizo cada cambio',
+    reportsTab: 'Reportes',
+    reportsTabDescription: 'Consulta el historial del sistema',
+    maintenanceTab: 'Mantenimiento',
+    maintenanceTabDescription: 'Atiende dispositivos con problemas',
+    operationsModules: 'Módulos operativos',
+    notificationPreferences: 'Preferencias de aviso',
+    mobilePushNotifications: 'Notificaciones push del móvil',
+    registerMobilePushToken: 'Registra el token que entrega tu aplicación móvil para recibir avisos push. Después de registrarlo, conserva el ID devuelto si necesitas desactivarlo.',
+    mobileDeviceToken: 'Token del dispositivo móvil',
+    pastePushToken: 'Pega aquí el token push',
+    registerToken: 'Registrar token',
+    registeredTokenId: 'ID del token registrado',
+    deactivate: 'Desactivar',
+    notificationHistory: 'Historial de notificaciones',
+    filterNotificationHistory: 'Filtra envíos, reintentos y simulaciones.',
+    channel: 'Canal',
+    status: 'Estado',
+    sent: 'Enviada',
+    failed: 'Fallida',
+    retried: 'Reintentada',
+    simulation: 'Simulación',
+    apply: 'Aplicar',
+    systemAudit: 'Auditoría del sistema',
+    auditDescription: 'Consulta qué usuario o proceso realizó una acción y cuándo ocurrió.',
+    userId: 'ID de usuario',
+    action: 'Acción',
+    optionalAction: 'Acción (opcional)',
+    entityType: 'Tipo de entidad',
+    from: 'Desde',
+    until: 'Hasta',
+    filter: 'Filtrar',
+    totalEvents: 'Total de eventos',
+    operationalReports: 'Reportes operativos',
+    reportsDescription: 'Historial filtrable de sismos, simulacros, dispositivos y falsas alarmas.',
+    earthquakes: 'Sismos',
+    drills: 'Simulacros',
+    falseAlarms: 'Falsas alarmas',
+    maintenanceAlerts: 'Alertas de mantenimiento',
+    maintenanceDescription: 'Atiende batería baja y dispositivos desconectados.',
+    open: 'Abierta',
+    acknowledged: 'Reconocida',
+    resolved: 'Resuelta',
+    lowBattery: 'Batería baja',
+    disconnected: 'Desconectado',
+    loadingAlerts: 'Cargando alertas...',
+    noAlertsForFilters: 'No hay alertas con estos filtros.',
+    maintenance: 'Mantenimiento',
+    acknowledge: 'Reconocer',
+    resolutionNote: 'Nota de resolución',
+    resolve: 'Resolver',
+    loadingData: 'Cargando datos...',
+    noRecordsForFilters: 'No hay registros para estos filtros.',
+    noDate: 'Sin fecha',
+    preferencesUpdated: 'Preferencias actualizadas.',
+    preferencesUpdateError: 'No se pudieron actualizar las preferencias.',
+    pushTokenRegistered: 'Token push registrado.',
+    pushTokenRegisterError: 'No se pudo registrar el token push.',
+    pushTokenDeactivated: 'Token push desactivado.',
+    pushTokenDeactivateError: 'No se pudo desactivar el token push.',
+    alertAcknowledged: 'Alerta reconocida.',
+    alertAcknowledgeError: 'No se pudo reconocer la alerta.',
+    alertResolved: 'Alerta resuelta.',
+    alertResolveError: 'No se pudo resolver la alerta.',
+    bulkAlarms: 'Alarmas masivas',
+    deviceOffline: 'Dispositivo desconectado',
+    activeDevices: 'Dispositivos activos',
+    message: 'Mensaje',
+    createdAt: 'Fecha de creación',
+    deviceId: 'ID de dispositivo',
+    userName: 'Usuario',
+    entityId: 'ID de entidad',
     activateNow: 'Activar ahora',
     activating: 'Activando...',
     fileEmpty: 'El archivo está vacío.',
@@ -255,6 +632,189 @@ export const translations: Record<Locale, TranslationDictionary> = {
     b2bResident: 'Residente',
     b2bStatus: 'Estado',
     logout: 'Cerrar sesión',
+    statusNormal: 'Normal',
+    devicesOnline: 'Dispositivos en línea',
+    minimumBattery: 'Batería mínima',
+    activeAlerts: 'Alertas activas',
+    lastConnection: 'Última conexión',
+    locks: 'Cerraduras',
+    lights: 'Luces',
+    accelerometer: 'Acelerómetro',
+    monitoring: 'Monitoreando',
+    connected: 'Conectado',
+    home: 'Casa',
+    digitalTwinHome: 'Gemelo digital del hogar',
+    playEvacuation: 'Reproducir evacuación',
+    iotServices: 'Servicios IoT',
+    onlineStatus: 'En línea',
+    emergencies: 'Emergencias',
+    recentSeismicEvents: 'Eventos sísmicos recientes',
+    viewAlert: 'Ver alerta',
+    simulateSeismicReading: 'Simular lectura sísmica',
+    selectLinkedDevice: 'Selecciona uno de los dispositivos vinculados a tu cuenta.',
+    device: 'Dispositivo',
+    loadingDevices: 'Cargando dispositivos...',
+    noLinkedDevices: 'No tienes dispositivos vinculados',
+    selectDevice: 'Selecciona un dispositivo',
+    dateTime: 'Fecha y hora',
+    accelerationX: 'Aceleración X (g)',
+    accelerationY: 'Aceleración Y (g)',
+    accelerationZ: 'Aceleración Z (g)',
+    frequencyHz: 'Frecuencia (Hz)',
+    batteryPercent: 'Batería (%)',
+    sending: 'Enviando...',
+    sendReading: 'Enviar lectura',
+    activeAlert: 'Alerta activa',
+    severity: 'severidad',
+    maxAcceleration: 'aceleración máxima',
+    smsNotificationsSent: 'notificaciones SMS enviadas.',
+    reviewEvacuationRoutes: 'Revisa el estado de las rutas de evacuación.',
+    falseAlarmReason: 'Motivo si fue una falsa alarma',
+    close: 'Cerrar',
+    falseAlarm: 'Falsa alarma',
+    eventStatus: 'Estado',
+    sms: 'SMS',
+    seismicReadingSent: 'Lectura sísmica enviada.',
+    seismicReadingSendError: 'No se pudo enviar la lectura sísmica.',
+    falseAlarmMarked: 'Evento marcado como falsa alarma.',
+    falseAlarmMarkError: 'No se pudo marcar la falsa alarma.',
+    stateOfHome: 'Estado del hogar',
+    hubBatteries: 'Baterías de QuakExit Hub',
+    devicesNeedAttention: 'Hay dispositivos que requieren atención.',
+    batteryStatusUnavailable: 'No se pudo consultar el estado de las baterías todavía.',
+    emergencySupportNetwork: 'Red de apoyo',
+    emergencyContacts: 'Contactos de emergencia',
+    emergencyContactsLoadError: 'No se pudieron cargar los contactos de emergencia.',
+    maxFiveContacts: 'Se guardan hasta 5 contactos.',
+    internationalPhoneFormat: 'El teléfono se envía en formato internacional.',
+    loadingContacts: 'Cargando contactos...',
+    noEmergencyContacts: 'Todavía no tienes contactos registrados.',
+    name: 'Nombre',
+    relationshipOptional: 'Relación (opcional)',
+    receiveSmsNotifications: 'Recibir notificaciones por SMS',
+    saving: 'Guardando...',
+    addContact: 'Añadir contacto',
+    saveContactError: 'No se pudo guardar el contacto.',
+    invalidEmergencyContact: 'Ingresa nombre y un teléfono válido de entre 8 y 15 dígitos.',
+    latestEarthquake: 'Último sismo',
+    recordedMagnitude: 'Magnitud registrada',
+    epicenter: 'Epicentro',
+    depth: 'Profundidad',
+    occurred: 'Ocurrió',
+    now: 'Ahora',
+    minutesAgo: 'Hace {count} min',
+    hoursAgo: 'Hace {count} h',
+    earthquakesLoading: 'Cargando sismos',
+    earthquakesRealtime: 'Sismos en tiempo real',
+    earthquakesLoadError: 'No pudimos cargar los sismos',
+    checkConnectionRetry: 'Verifica tu conexión e inténtalo nuevamente.',
+    noRecentEarthquakes: 'Sin sismos recientes',
+    noReportedEventsPeru: 'No hay eventos reportados para Perú en este momento.',
+    nationalMonitoring: 'Monitoreo nacional',
+    cachedData: 'Datos en caché',
+    refreshInterval: 'Actualiza cada 60 s',
+    refreshEarthquakes: 'Actualizar sismos',
+    magnitudeInPeru: 'Magnitud en Perú',
+    chartType: 'Tipo de gráfico',
+    barChart: 'Gráfico de barras',
+    lineChart: 'Gráfico de líneas',
+    magnitude: 'Magnitud',
+    homeTwinImage: 'Casa',
+    monitoredZones: '8 zonas monitoreadas',
+    evacuationReady: 'Evacuación preparada',
+    activeLights: '2 luces activas',
+    safeOperation: 'Operación segura',
+    evacuationDrill: 'Simulacro de evacuación',
+    testEvacuationDevices: 'Prueba puertas, luces y rutas de evacuación de tu vivienda.',
+    homeConfiguration: 'Configuración del hogar',
+    levelsAndDevices: 'Niveles y dispositivos',
+    evacuation: 'Evacuación',
+    itemName: 'Nombre del elemento',
+    removeItem: 'Eliminar {name}',
+    unlocked: 'Desbloqueada',
+    type: 'Tipo',
+    space: 'Espacio',
+    door: 'Puerta',
+    deviceIds: 'IDs de dispositivos',
+    addItem: 'Añadir elemento',
+    addLevel: 'Añadir nivel',
+    floor: 'Piso',
+    moveLevelUp: 'Subir nivel',
+    moveLevelDown: 'Bajar nivel',
+    deleteFloor: 'Eliminar piso',
+    deleteFloorConfirm: '¿Eliminar este piso y todos sus elementos?',
+    deleteItemConfirm: '¿Eliminar este elemento?',
+    homeConfigLoadError: 'No pudimos cargar la configuración del hogar.',
+    noLayoutConfigured: 'Todavía no tienes un layout configurado.',
+    createHomeStructure: 'Crea la estructura de tu vivienda para poder preparar simulacros.',
+    createMyLayout: 'Crear mi layout',
+    destination: 'Destino',
+    myHome: 'Mi vivienda',
+    commonAreas: 'Áreas comunes',
+    cancelEditing: 'Cancelar edición',
+    save: 'Guardar',
+    edit: 'Editar',
+    evacuationAlarmActive: 'Alarma de evacuación activa',
+    devicesSimulationMode: 'Puertas y dispositivos en modo de simulacro.',
+    simulationComplete: 'Simulacro completado',
+    simulationFinishedIn30Seconds: 'La simulación terminó después de 30 segundos.',
+    devicesResponded: 'dispositivo(s) respondieron correctamente.',
+    someDevicesDidNotRespond: 'Algunos dispositivos no respondieron.',
+    simulationInProgress: 'Simulacro en curso',
+    startSimulation: 'Iniciar simulacro',
+    startSimulationQuestion: '¿Iniciar simulacro?',
+    simulationStartsFor30Seconds: 'Se activará el simulacro en {target} durante 30 segundos.',
+    confirmSimulation: 'Confirmar simulacro',
+    planEssentialDescription: 'Monitorea tu hogar y controla tus dispositivos esenciales.',
+    planPlusDescription: 'Añade reportes, historial y herramientas avanzadas para tu hogar.',
+    planBuildingDescription: 'Gestiona edificios, residentes y registros masivos.',
+    planEnterpriseDescription: 'Integra múltiples edificios, analítica y soporte prioritario.',
+    featureManualSimulations: 'Simulacros de vivienda',
+    featureCommonAreaSimulations: 'Simulacros de áreas comunes',
+    featurePropertyConfiguration: 'Configuración de vivienda',
+    featureDeviceStatus: 'Estado de dispositivos',
+    featureDeviceControl: 'Control básico de dispositivos',
+    featureBuildingManagement: 'Gestión de edificios',
+    featureResidentManagement: 'Gestión de residentes',
+    devicesLoadError: 'No se pudieron cargar tus dispositivos.',
+    eventActive: 'Activa',
+    eventDetected: 'Detectado',
+    eventResolved: 'Resuelto',
+    eventFalseAlarm: 'Falsa alarma',
+    severityCritical: 'Crítica',
+    severityHigh: 'Alta',
+    severityMedium: 'Media',
+    severityLow: 'Baja',
+    newSpace: 'Nuevo espacio',
+    alarmSoundActive: 'Alarma sonora activa',
+    stateOnline: 'En línea',
+    stateOffline: 'Desconectado',
+    stateOpen: 'Abierto',
+    stateClosed: 'Cerrado',
+    batteryLabel: 'Batería',
+    pushChannel: 'Push',
+    whatsappChannel: 'WhatsApp',
+    mainNavigation: 'Navegación principal',
+    mobileMenu: 'Menú móvil',
+    openMenu: 'Abrir menú',
+    closeMenu: 'Cerrar menú',
+    switchToSpanish: 'Cambiar a español',
+    switchToEnglish: 'Cambiar a inglés',
+    dashboardHeading: 'Panel',
+    roleHomeowner: 'Propietario',
+    roleB2bAdmin: 'Administrador B2B',
+    roleSystemAdmin: 'Administrador del sistema',
+    alertDescription: 'Se detectó un evento de severidad {severity} con una aceleración máxima de {acceleration}.',
+    deviceStatusAlert: 'Alerta',
+    deviceStatusSleeping: 'En reposo',
+    lockLocked: 'Bloqueado',
+    lockUnlocked: 'Desbloqueado',
+    lightOn: 'Encendida',
+    lightOff: 'Apagada',
+    powerNormal: 'Normal',
+    powerDeepSleep: 'Ahorro profundo',
+    registrationProgress: 'Progreso del registro',
+    noRole: 'Sin rol',
   },
   en: {
     access: 'Access',
@@ -367,6 +927,103 @@ export const translations: Record<Locale, TranslationDictionary> = {
     commonAlarmsWarning: 'All units will be notified and the building alarms will be activated.',
     confirmBuildingWideAlarm: 'This action affects the entire building. Continue?',
     cancel: 'Cancel',
+    loadingHomeConfig: 'Loading home configuration',
+    securityResident: 'Resident safety',
+    smsActive: 'SMS enabled',
+    smsInactive: 'SMS disabled',
+    phoneCode: 'Phone country code',
+    sampleContactName: 'e.g. Maria Perez',
+    sampleRelationship: 'e.g. Mother, neighbor',
+    statusCritical: 'Critical',
+    statusLow: 'Low',
+    statusOk: 'OK',
+    planEssentialName: 'Cloud Essential',
+    planPlusName: 'Cloud Plus',
+    planBuildingName: 'Cloud Building',
+    planEnterpriseName: 'Cloud Enterprise',
+    consult: 'Contact us',
+    subscriptionActive: 'Active',
+    subscriptionCancelled: 'Cancelled',
+    subscriptionExpired: 'Expired',
+    subscriptionPending: 'Pending',
+    operationsCenter: 'Operations center',
+    auditNotificationsReports: 'Audit, notifications and reports',
+    operationsIntro: 'This is the QuakExit operations center. Drills are not started here: configure how you receive notifications, review history and address technical device alerts.',
+    notificationTab: 'Notifications',
+    configureNotifications: 'Configure alerts and review deliveries',
+    auditTab: 'Audit',
+    auditTabDescription: 'Review who made each change',
+    reportsTab: 'Reports',
+    reportsTabDescription: 'Review system history',
+    maintenanceTab: 'Maintenance',
+    maintenanceTabDescription: 'Address devices with issues',
+    operationsModules: 'Operations modules',
+    notificationPreferences: 'Notification preferences',
+    mobilePushNotifications: 'Mobile push notifications',
+    registerMobilePushToken: 'Register the token provided by your mobile app to receive push notifications. Keep the returned ID if you need to deactivate it later.',
+    mobileDeviceToken: 'Mobile device token',
+    pastePushToken: 'Paste the push token here',
+    registerToken: 'Register token',
+    registeredTokenId: 'Registered token ID',
+    deactivate: 'Deactivate',
+    notificationHistory: 'Notification history',
+    filterNotificationHistory: 'Filter deliveries, retries and simulations.',
+    channel: 'Channel',
+    status: 'Status',
+    sent: 'Sent',
+    failed: 'Failed',
+    retried: 'Retried',
+    simulation: 'Simulation',
+    apply: 'Apply',
+    systemAudit: 'System audit',
+    auditDescription: 'Review which user or process performed an action and when it happened.',
+    userId: 'User ID',
+    action: 'Action',
+    optionalAction: 'Action (optional)',
+    entityType: 'Entity type',
+    from: 'From',
+    until: 'To',
+    filter: 'Filter',
+    totalEvents: 'Total events',
+    operationalReports: 'Operations reports',
+    reportsDescription: 'Filterable history of earthquakes, drills, devices and false alarms.',
+    earthquakes: 'Earthquakes',
+    drills: 'Drills',
+    falseAlarms: 'False alarms',
+    maintenanceAlerts: 'Maintenance alerts',
+    maintenanceDescription: 'Address low batteries and disconnected devices.',
+    open: 'Open',
+    acknowledged: 'Acknowledged',
+    resolved: 'Resolved',
+    lowBattery: 'Low battery',
+    disconnected: 'Disconnected',
+    loadingAlerts: 'Loading alerts...',
+    noAlertsForFilters: 'No alerts match these filters.',
+    maintenance: 'Maintenance',
+    acknowledge: 'Acknowledge',
+    resolutionNote: 'Resolution note',
+    resolve: 'Resolve',
+    loadingData: 'Loading data...',
+    noRecordsForFilters: 'No records match these filters.',
+    noDate: 'No date',
+    preferencesUpdated: 'Preferences updated.',
+    preferencesUpdateError: 'Notification preferences could not be updated.',
+    pushTokenRegistered: 'Push token registered.',
+    pushTokenRegisterError: 'The push token could not be registered.',
+    pushTokenDeactivated: 'Push token deactivated.',
+    pushTokenDeactivateError: 'The push token could not be deactivated.',
+    alertAcknowledged: 'Alert acknowledged.',
+    alertAcknowledgeError: 'The alert could not be acknowledged.',
+    alertResolved: 'Alert resolved.',
+    alertResolveError: 'The alert could not be resolved.',
+    bulkAlarms: 'Bulk alarms',
+    deviceOffline: 'Device offline',
+    activeDevices: 'Active devices',
+    message: 'Message',
+    createdAt: 'Created at',
+    deviceId: 'Device ID',
+    userName: 'User',
+    entityId: 'Entity ID',
     activateNow: 'Activate now',
     activating: 'Activating...',
     fileEmpty: 'The file is empty.',
@@ -382,5 +1039,188 @@ export const translations: Record<Locale, TranslationDictionary> = {
     b2bResident: 'Resident',
     b2bStatus: 'Status',
     logout: 'Log out',
+    statusNormal: 'Normal',
+    devicesOnline: 'Devices online',
+    minimumBattery: 'Minimum battery',
+    activeAlerts: 'Active alerts',
+    lastConnection: 'Last connection',
+    locks: 'Locks',
+    lights: 'Lights',
+    accelerometer: 'Accelerometer',
+    monitoring: 'Monitoring',
+    connected: 'Connected',
+    home: 'Home',
+    digitalTwinHome: 'Digital twin of the home',
+    playEvacuation: 'Play evacuation',
+    iotServices: 'IoT services',
+    onlineStatus: 'Online',
+    emergencies: 'Emergencies',
+    recentSeismicEvents: 'Recent seismic events',
+    viewAlert: 'View alert',
+    simulateSeismicReading: 'Simulate seismic reading',
+    selectLinkedDevice: 'Select one of the devices linked to your account.',
+    device: 'Device',
+    loadingDevices: 'Loading devices...',
+    noLinkedDevices: 'You have no linked devices',
+    selectDevice: 'Select a device',
+    dateTime: 'Date and time',
+    accelerationX: 'Acceleration X (g)',
+    accelerationY: 'Acceleration Y (g)',
+    accelerationZ: 'Acceleration Z (g)',
+    frequencyHz: 'Frequency (Hz)',
+    batteryPercent: 'Battery (%)',
+    sending: 'Sending...',
+    sendReading: 'Send reading',
+    activeAlert: 'Active alert',
+    severity: 'severity',
+    maxAcceleration: 'maximum acceleration',
+    smsNotificationsSent: 'SMS notifications were sent.',
+    reviewEvacuationRoutes: 'Check the evacuation routes status.',
+    falseAlarmReason: 'Reason if this was a false alarm',
+    close: 'Close',
+    falseAlarm: 'False alarm',
+    eventStatus: 'Status',
+    sms: 'SMS',
+    seismicReadingSent: 'Seismic reading sent.',
+    seismicReadingSendError: 'The seismic reading could not be sent.',
+    falseAlarmMarked: 'Event marked as a false alarm.',
+    falseAlarmMarkError: 'The false alarm could not be marked.',
+    stateOfHome: 'Home status',
+    hubBatteries: 'QuakExit Hub batteries',
+    devicesNeedAttention: 'Some devices need attention.',
+    batteryStatusUnavailable: 'Battery status is not available yet.',
+    emergencySupportNetwork: 'Support network',
+    emergencyContacts: 'Emergency contacts',
+    emergencyContactsLoadError: 'Emergency contacts could not be loaded.',
+    maxFiveContacts: 'Up to 5 contacts can be saved.',
+    internationalPhoneFormat: 'Phone numbers are sent in international format.',
+    loadingContacts: 'Loading contacts...',
+    noEmergencyContacts: 'You do not have any registered contacts yet.',
+    name: 'Name',
+    relationshipOptional: 'Relationship (optional)',
+    receiveSmsNotifications: 'Receive SMS notifications',
+    saving: 'Saving...',
+    addContact: 'Add contact',
+    saveContactError: 'The contact could not be saved.',
+    invalidEmergencyContact: 'Enter a name and a valid phone number between 8 and 15 digits.',
+    latestEarthquake: 'Latest earthquake',
+    recordedMagnitude: 'Recorded magnitude',
+    epicenter: 'Epicenter',
+    depth: 'Depth',
+    occurred: 'Occurred',
+    now: 'Now',
+    minutesAgo: '{count} min ago',
+    hoursAgo: '{count} hr ago',
+    earthquakesLoading: 'Loading earthquakes',
+    earthquakesRealtime: 'Real-time earthquakes',
+    earthquakesLoadError: 'We could not load earthquakes',
+    checkConnectionRetry: 'Check your connection and try again.',
+    noRecentEarthquakes: 'No recent earthquakes',
+    noReportedEventsPeru: 'There are no reported events for Peru right now.',
+    nationalMonitoring: 'National monitoring',
+    cachedData: 'Cached data',
+    refreshInterval: 'Refreshes every 60 s',
+    refreshEarthquakes: 'Refresh earthquakes',
+    magnitudeInPeru: 'Magnitude in Peru',
+    chartType: 'Chart type',
+    barChart: 'Bar chart',
+    lineChart: 'Line chart',
+    magnitude: 'Magnitude',
+    homeTwinImage: 'Home',
+    monitoredZones: '8 zones monitored',
+    evacuationReady: 'Evacuation ready',
+    activeLights: '2 active lights',
+    safeOperation: 'Safe operation',
+    evacuationDrill: 'Evacuation drill',
+    testEvacuationDevices: 'Test doors, lights and evacuation routes in your home.',
+    homeConfiguration: 'Home configuration',
+    levelsAndDevices: 'Levels and devices',
+    evacuation: 'Evacuation',
+    itemName: 'Item name',
+    removeItem: 'Remove {name}',
+    unlocked: 'Unlocked',
+    type: 'Type',
+    space: 'Space',
+    door: 'Door',
+    deviceIds: 'Device IDs',
+    addItem: 'Add item',
+    addLevel: 'Add level',
+    floor: 'Floor',
+    moveLevelUp: 'Move level up',
+    moveLevelDown: 'Move level down',
+    deleteFloor: 'Delete floor',
+    deleteFloorConfirm: 'Delete this floor and all its items?',
+    deleteItemConfirm: 'Delete this item?',
+    homeConfigLoadError: 'We could not load your home configuration.',
+    noLayoutConfigured: 'You do not have a layout configured yet.',
+    createHomeStructure: 'Create your home layout to prepare evacuation drills.',
+    createMyLayout: 'Create my layout',
+    destination: 'Destination',
+    myHome: 'My home',
+    commonAreas: 'Common areas',
+    cancelEditing: 'Cancel editing',
+    save: 'Save',
+    edit: 'Edit',
+    evacuationAlarmActive: 'Evacuation alarm active',
+    devicesSimulationMode: 'Doors and devices are in drill mode.',
+    simulationComplete: 'Drill completed',
+    simulationFinishedIn30Seconds: 'The simulation ended after 30 seconds.',
+    devicesResponded: 'device(s) responded successfully.',
+    someDevicesDidNotRespond: 'Some devices did not respond.',
+    simulationInProgress: 'Drill in progress',
+    startSimulation: 'Start drill',
+    startSimulationQuestion: 'Start evacuation drill?',
+    simulationStartsFor30Seconds: 'The drill will run in {target} for 30 seconds.',
+    confirmSimulation: 'Confirm drill',
+    planEssentialDescription: 'Monitor your home and control your essential devices.',
+    planPlusDescription: 'Add reports, history and advanced tools for your home.',
+    planBuildingDescription: 'Manage buildings, residents and bulk registrations.',
+    planEnterpriseDescription: 'Integrate multiple buildings, analytics and priority support.',
+    featureManualSimulations: 'Home evacuation drills',
+    featureCommonAreaSimulations: 'Common-area drills',
+    featurePropertyConfiguration: 'Home configuration',
+    featureDeviceStatus: 'Device status',
+    featureDeviceControl: 'Basic device control',
+    featureBuildingManagement: 'Building management',
+    featureResidentManagement: 'Resident management',
+    devicesLoadError: 'Your devices could not be loaded.',
+    eventActive: 'Active',
+    eventDetected: 'Detected',
+    eventResolved: 'Resolved',
+    eventFalseAlarm: 'False alarm',
+    severityCritical: 'Critical',
+    severityHigh: 'High',
+    severityMedium: 'Medium',
+    severityLow: 'Low',
+    newSpace: 'New space',
+    alarmSoundActive: 'Audible alarm active',
+    stateOnline: 'Online',
+    stateOffline: 'Offline',
+    stateOpen: 'Open',
+    stateClosed: 'Closed',
+    batteryLabel: 'Battery',
+    pushChannel: 'Push',
+    whatsappChannel: 'WhatsApp',
+    mainNavigation: 'Main navigation',
+    mobileMenu: 'Mobile menu',
+    openMenu: 'Open menu',
+    closeMenu: 'Close menu',
+    switchToSpanish: 'Switch to Spanish',
+    switchToEnglish: 'Switch to English',
+    dashboardHeading: 'Dashboard',
+    roleHomeowner: 'Homeowner',
+    roleB2bAdmin: 'B2B administrator',
+    roleSystemAdmin: 'System administrator',
+    alertDescription: 'An event with {severity} severity and maximum acceleration of {acceleration} was detected.',
+    deviceStatusAlert: 'Alert',
+    deviceStatusSleeping: 'Sleeping',
+    lockLocked: 'Locked',
+    lockUnlocked: 'Unlocked',
+    lightOn: 'On',
+    lightOff: 'Off',
+    powerNormal: 'Normal',
+    powerDeepSleep: 'Deep sleep',
+    registrationProgress: 'Registration progress',
+    noRole: 'No role',
   },
 }

@@ -72,7 +72,7 @@ export function LoginPage() {
                 type="button"
                 onClick={() => setLocale('es')}
                 className={`rounded-full px-2 py-1 text-xs font-medium transition ${locale === 'es' ? 'bg-slate-900 text-white' : 'text-slate-600'}`}
-                aria-label="Cambiar a español"
+                aria-label={t('switchToSpanish')}
               >
                 {t('languageEs')}
               </button>
@@ -80,7 +80,7 @@ export function LoginPage() {
                 type="button"
                 onClick={() => setLocale('en')}
                 className={`rounded-full px-2 py-1 text-xs font-medium transition ${locale === 'en' ? 'bg-slate-900 text-white' : 'text-slate-600'}`}
-                aria-label="Switch to English"
+                aria-label={t('switchToEnglish')}
               >
                 {t('languageEn')}
               </button>

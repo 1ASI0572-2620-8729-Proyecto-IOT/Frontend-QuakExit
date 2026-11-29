@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { Navigate, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 
 import { useI18n } from '../i18n/I18nProvider'
+import { translateUserRole } from '../i18n/formatters'
 import { useCurrentSubscription } from '../hooks/useSubscription'
 import { useAuthStore } from '../store/authStore'
 
@@ -44,7 +45,7 @@ export function AppLayout() {
   }
 
   const navigation = (
-    <nav className="space-y-2" aria-label="Navegación principal">
+    <nav className="space-y-2" aria-label={t('mainNavigation')}>
       {navItems.map(({ to, label, icon: Icon }) => (
         <NavLink
           key={to}
@@ -109,11 +110,11 @@ export function AppLayout() {
           className={`fixed inset-y-0 left-0 z-50 w-72 border-r border-line bg-panel p-5 transition-transform md:hidden ${
             isMenuOpen ? 'translate-x-0' : '-translate-x-full'
           }`}
-          aria-label="Menú móvil"
+          aria-label={t('mobileMenu')}
         >
           <div className="mb-8 flex items-center justify-between">
             <span className="font-semibold text-white">QuakExit</span>
-            <button type="button" onClick={closeMenu} className="rounded-lg p-2 text-slate-300" aria-label={isEnglish ? 'Close menu' : 'Cerrar menú'}>
+            <button type="button" onClick={closeMenu} className="rounded-lg p-2 text-slate-300"             aria-label={t('closeMenu')}>
               <X className="h-5 w-5" aria-hidden="true" />
             </button>
           </div>
@@ -123,21 +124,21 @@ export function AppLayout() {
         <main className="min-w-0 flex-1 p-3 md:p-6">
           <header className="mb-6 flex items-center justify-between rounded-2xl border border-line bg-panel px-4 py-3 shadow-soft">
             <div className="flex items-center gap-3">
-              <button type="button" onClick={() => setIsMenuOpen(true)} className="rounded-lg p-2 text-slate-300 md:hidden" aria-label={isEnglish ? 'Open menu' : 'Abrir menú'}>
+              <button type="button" onClick={() => setIsMenuOpen(true)} className="rounded-lg p-2 text-slate-300 md:hidden"               aria-label={t('openMenu')}>
                 <Menu className="h-5 w-5" aria-hidden="true" />
               </button>
               <div>
                 <p className="text-xs uppercase tracking-[0.22em] text-slate-400">{isEnglish ? 'Operations panel' : 'Panel operativo'}</p>
-                <h1 className="text-xl font-semibold text-white">QuakExit {isEnglish ? 'Dashboard' : 'Dashboard'}</h1>
+                <h1 className="text-xl font-semibold text-white">QuakExit {t('dashboardHeading')}</h1>
               </div>
             </div>
 
             <div className="flex items-center gap-4">
-              <div className="flex items-center rounded-full border border-line bg-canvas p-1" role="group" aria-label={isEnglish ? 'Language' : 'Idioma'}>
+              <div className="flex items-center rounded-full border border-line bg-canvas p-1" role="group" aria-label={t('languageLabel')}>
                 <button
                   type="button"
                   onClick={() => setLocale('es')}
-                  aria-label="Cambiar a español"
+                  aria-label={t('switchToSpanish')}
                   aria-pressed={locale === 'es'}
                   className={`rounded-full px-2.5 py-1 text-xs font-semibold transition ${locale === 'es' ? 'bg-amber text-slate-950' : 'text-slate-300 hover:text-white'}`}
                 >
@@ -146,7 +147,7 @@ export function AppLayout() {
                 <button
                   type="button"
                   onClick={() => setLocale('en')}
-                  aria-label="Switch to English"
+                  aria-label={t('switchToEnglish')}
                   aria-pressed={locale === 'en'}
                   className={`rounded-full px-2.5 py-1 text-xs font-semibold transition ${locale === 'en' ? 'bg-amber text-slate-950' : 'text-slate-300 hover:text-white'}`}
                 >
@@ -161,7 +162,7 @@ export function AppLayout() {
               </div>
               <div className="text-right">
                 <p className="text-sm font-semibold text-white">{user?.fullName ?? (isEnglish ? 'User' : 'Usuario')}</p>
-                <p className="text-xs text-slate-400">{user?.role ?? 'HOMEOWNER'}</p>
+                <p className="text-xs text-slate-400">{translateUserRole(user?.role, t)}</p>
               </div>
               <button
                 type="button"

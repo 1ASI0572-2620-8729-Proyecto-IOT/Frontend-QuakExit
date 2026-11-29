@@ -2,6 +2,7 @@ import { AlertTriangle, CheckCircle2, Radio, Siren } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
+import { useI18n } from "../i18n/I18nProvider";
 import { deviceService } from "../services/deviceService";
 import { emergencyService } from "../services/emergencyService";
 import { ApiError } from "../types/api-error";
@@ -55,6 +56,7 @@ const initialReading: SimulateReadingRequest = {
 };
 
 export function EmergenciesPage() {
+  const { t } = useI18n();
   const [events, setEvents] = useState(initialEvents);
   const [isAlertOpen, setIsAlertOpen] = useState(false);
   const [falseAlarmReason, setFalseAlarmReason] = useState("");
@@ -85,7 +87,7 @@ export function EmergenciesPage() {
           toast.error(
             error instanceof ApiError
               ? error.message
-              : "No se pudieron cargar tus dispositivos.",
+              : t("devicesLoadError"),
           );
         }
       } finally {
@@ -97,7 +99,7 @@ export function EmergenciesPage() {
     return () => {
       isMounted = false;
     };
-  }, []);
+  }, [t]);
 
   const simulateReading = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -118,13 +120,13 @@ export function EmergenciesPage() {
           },
           ...current,
         ]);
-      toast.success("Lectura sísmica enviada.");
+      toast.success(t("seismicReadingSent"));
     } catch (error) {
       console.error(error);
       toast.error(
         error instanceof ApiError
           ? error.message
-          : "No se pudo enviar la lectura sísmica.",
+          : t("seismicReadingSendError"),
       );
     } finally {
       setIsSimulating(false);
@@ -151,9 +153,9 @@ export function EmergenciesPage() {
       );
       setFalseAlarmReason("");
       setIsAlertOpen(false);
-      toast.success("Evento marcado como falsa alarma.");
+      toast.success(t("falseAlarmMarked"));
     } catch {
-      toast.error("No se pudo marcar la falsa alarma.");
+      toast.error(t("falseAlarmMarkError"));
     } finally {
       setIsSubmitting(false);
     }
@@ -164,10 +166,10 @@ export function EmergenciesPage() {
       <div className="flex items-center justify-between">
         <div>
           <p className="text-xs uppercase tracking-[0.22em] text-amber">
-            Emergencias
+            {t("emergencies")}
           </p>
           <h1 className="mt-2 text-2xl font-semibold text-white">
-            Eventos sísmicos recientes
+            {t("recentSeismicEvents")}
           </h1>
         </div>
         <button
@@ -176,7 +178,7 @@ export function EmergenciesPage() {
           disabled={!activeEvent}
           className="inline-flex items-center gap-2 rounded-xl bg-danger px-4 py-2.5 text-sm font-medium text-white disabled:opacity-50"
         >
-          <Siren className="h-4 w-4" /> Ver alerta
+          <Siren className="h-4 w-4" /> {t("viewAlert")}
         </button>
       </div>
 
@@ -186,14 +188,14 @@ export function EmergenciesPage() {
       >
         <div className="flex items-center gap-2">
           <Radio className="h-5 w-5 text-amber" />
-          <h2 className="font-semibold text-white">Simular lectura sísmica</h2>
+          <h2 className="font-semibold text-white">{t("simulateSeismicReading")}</h2>
         </div>
         <p className="mt-2 text-sm text-slate-400">
-          Selecciona uno de los dispositivos vinculados a tu cuenta.
+          {t("selectLinkedDevice")}
         </p>
         <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <label className="text-xs text-slate-400">
-            Dispositivo
+            {t("device")}
             <select
               required
               value={reading.deviceCode}
@@ -205,10 +207,10 @@ export function EmergenciesPage() {
             >
               <option value="">
                 {isLoadingDevices
-                  ? "Cargando dispositivos..."
+                  ? t("loadingDevices")
                   : devices.length === 0
-                    ? "No tienes dispositivos vinculados"
-                    : "Selecciona un dispositivo"}
+                    ? t("noLinkedDevices")
+                    : t("selectDevice")}
               </option>
               {devices.map((device) => (
                 <option key={device.id} value={device.deviceCode}>
@@ -218,7 +220,7 @@ export function EmergenciesPage() {
             </select>
           </label>
           <label className="text-xs text-slate-400">
-            Fecha y hora
+            {t("dateTime")}
             <input
               required
               type="datetime-local"
@@ -231,11 +233,11 @@ export function EmergenciesPage() {
           </label>
           {(
             [
-              ["ax", "Aceleración X (g)"],
-              ["ay", "Aceleración Y (g)"],
-              ["az", "Aceleración Z (g)"],
-              ["freqHz", "Frecuencia (Hz)"],
-              ["battery", "Batería (%)"],
+              ["ax", t("accelerationX")],
+              ["ay", t("accelerationY")],
+              ["az", t("accelerationZ")],
+              ["freqHz", t("frequencyHz")],
+              ["battery", t("batteryPercent")],
             ] as const
           ).map(([field, label]) => (
             <label key={field} className="text-xs text-slate-400">
@@ -263,7 +265,7 @@ export function EmergenciesPage() {
           disabled={isSimulating || isLoadingDevices || devices.length === 0}
           className="mt-4 inline-flex items-center gap-2 rounded-xl bg-amber px-4 py-2.5 text-sm font-semibold text-slate-950 disabled:opacity-50"
         >
-          {isSimulating ? "Enviando..." : "Enviar lectura"}
+          {isSimulating ? t("sending") : t("sendReading")}
         </button>
       </form>
 
@@ -278,21 +280,21 @@ export function EmergenciesPage() {
             <div className="flex items-center gap-3 text-danger">
               <AlertTriangle className="h-6 w-6" aria-hidden="true" />
               <h2 id="active-alert-title" className="text-lg font-semibold">
-                Alerta activa
+                {t("activeAlert")}
               </h2>
             </div>
             <p className="mt-4 text-sm text-slate-300">
-              Se detectó un evento de severidad {activeEvent.severity} con una
-              aceleración máxima de {activeEvent.peakAcceleration}.
+              {t("alertDescription")
+                .replace("{severity}", localizedSeverity(activeEvent.severity, t))
+                .replace("{acceleration}", activeEvent.peakAcceleration)}
             </p>
             <p className="mt-2 text-sm text-slate-400">
-              Se enviaron {activeEvent.sms} notificaciones SMS. Revisa el estado
-              de las rutas de evacuación.
+              {` ${activeEvent.sms} `}{t("smsNotificationsSent")} {t("reviewEvacuationRoutes")}
             </p>
             <textarea
               value={falseAlarmReason}
               onChange={(event) => setFalseAlarmReason(event.target.value)}
-              placeholder="Motivo si fue una falsa alarma"
+              placeholder={t("falseAlarmReason")}
               className="mt-5 min-h-20 w-full rounded-xl border border-line bg-canvas px-3 py-2 text-sm text-white"
             />
             <div className="mt-4 grid grid-cols-2 gap-3">
@@ -301,7 +303,7 @@ export function EmergenciesPage() {
                 onClick={() => setIsAlertOpen(false)}
                 className="rounded-xl border border-line px-4 py-3 text-sm text-slate-300"
               >
-                Cerrar
+                {t("close")}
               </button>
               <button
                 type="button"
@@ -309,7 +311,7 @@ export function EmergenciesPage() {
                 disabled={isSubmitting || !falseAlarmReason.trim()}
                 className="rounded-xl bg-danger px-4 py-3 text-sm font-semibold text-white disabled:opacity-50"
               >
-                Falsa alarma
+                {t("falseAlarm")}
               </button>
             </div>
           </div>
@@ -320,10 +322,10 @@ export function EmergenciesPage() {
         <table className="min-w-full text-left text-sm">
           <thead className="text-slate-500">
             <tr className="border-b border-line">
-              <th className="py-3 pr-4 font-medium">Estado</th>
-              <th className="py-3 pr-4 font-medium">Severidad</th>
-              <th className="py-3 pr-4 font-medium">Máx. aceleración</th>
-              <th className="py-3 pr-4 font-medium">SMS</th>
+              <th className="py-3 pr-4 font-medium">{t("eventStatus")}</th>
+              <th className="py-3 pr-4 font-medium">{t("severity")}</th>
+              <th className="py-3 pr-4 font-medium">{t("maxAcceleration")}</th>
+              <th className="py-3 pr-4 font-medium">{t("sms")}</th>
             </tr>
           </thead>
           <tbody>
@@ -338,11 +340,11 @@ export function EmergenciesPage() {
                     ) : (
                       <CheckCircle2 className="h-3 w-3" />
                     )}
-                    {event.status}
+                    {localizedStatus(event.status, t)}
                   </span>
                 </td>
                 <td className="py-3 pr-4 font-medium text-slate-300">
-                  {event.severity}
+                  {localizedSeverity(event.severity, t)}
                 </td>
                 <td className="py-3 pr-4 text-slate-400">
                   {event.peakAcceleration}
@@ -355,4 +357,24 @@ export function EmergenciesPage() {
       </div>
     </div>
   );
+}
+
+function localizedStatus(status: string, t: ReturnType<typeof useI18n>["t"]) {
+  const labels: Record<string, Parameters<typeof t>[0]> = {
+    ACTIVE: "eventActive",
+    DETECTED: "eventDetected",
+    RESOLVED: "eventResolved",
+    FALSE_ALARM: "eventFalseAlarm",
+  };
+  return labels[status] ? t(labels[status]) : status;
+}
+
+function localizedSeverity(severity: string, t: ReturnType<typeof useI18n>["t"]) {
+  const labels: Record<string, Parameters<typeof t>[0]> = {
+    CRITICAL: "severityCritical",
+    HIGH: "severityHigh",
+    MEDIUM: "severityMedium",
+    LOW: "severityLow",
+  };
+  return labels[severity] ? t(labels[severity]) : severity;
 }

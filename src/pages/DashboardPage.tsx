@@ -8,7 +8,7 @@ import { useAuthStore } from '../store/authStore'
 
 export function DashboardPage() {
   const role = useAuthStore((state) => state.user?.role)
-  const { locale } = useI18n()
+  const { locale, t } = useI18n()
   const isEnglish = locale === 'en'
   const isResident = role === 'HOMEOWNER' || role === 'OWNER' || role === 'RENTER'
 
@@ -61,7 +61,7 @@ export function DashboardPage() {
         <aside className="rounded-[28px] border border-slate-200 bg-white p-4 shadow-soft">
           <div className="mb-4 flex items-center justify-between">
             <h3 className="text-lg font-semibold text-slate-900">{isEnglish ? 'IoT services' : 'Servicios IoT'}</h3>
-            <span className="rounded-full bg-success/10 px-2 py-1 text-xs font-medium text-success">online</span>
+            <span className="rounded-full bg-success/10 px-2 py-1 text-xs font-medium text-success">{t('onlineStatus')}</span>
           </div>
           <div className="space-y-3">
             {services.map((service) => (

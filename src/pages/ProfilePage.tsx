@@ -1,13 +1,14 @@
 import { Mail, ShieldCheck, UserRound } from "lucide-react";
 
 import { useI18n } from '../i18n/I18nProvider'
+import { translateSubscriptionStatus, translateUserRole } from '../i18n/formatters'
 import { useCurrentSubscription } from "../hooks/useSubscription";
 import { useAuthStore } from "../store/authStore";
 
 export function ProfilePage() {
   const user = useAuthStore((state) => state.user);
   const logout = useAuthStore((state) => state.logout);
-  const { locale } = useI18n()
+  const { locale, t } = useI18n()
   const isEnglish = locale === 'en'
   const { data: subscriptionData, isLoading: subscriptionLoading } =
     useCurrentSubscription();
@@ -36,7 +37,7 @@ export function ProfilePage() {
             <h2 id="profile-title" className="text-xl font-semibold text-white">
               {user?.fullName ?? (isEnglish ? 'User' : 'Usuario')}
             </h2>
-            <p className="text-sm text-slate-400">{user?.role ?? (isEnglish ? 'No role' : 'Sin rol')}</p>
+            <p className="text-sm text-slate-400">{user?.role ? translateUserRole(user.role, t) : t('noRole')}</p>
           </div>
         </div>
         <dl className="mt-6 grid gap-4 sm:grid-cols-2">
@@ -83,7 +84,7 @@ export function ProfilePage() {
                 {subscription.planCode.replaceAll("_", " ")}
               </p>
               <p className="mt-1 text-slate-400">
-                {isEnglish ? 'Status' : 'Estado'}: {subscription.status} · {isEnglish ? 'Expires' : 'Vence'}:{" "}
+                {isEnglish ? 'Status' : 'Estado'}: {translateSubscriptionStatus(subscription.status, t)} · {isEnglish ? 'Expires' : 'Vence'}:{" "}
                 {new Date(subscription.expiresAt).toLocaleDateString(isEnglish ? 'en-US' : 'es-PE')}
               </p>
             </div>
@@ -91,7 +92,7 @@ export function ProfilePage() {
             <div className="mt-2 text-sm text-slate-200">
               <p className="font-semibold">{isEnglish ? 'System administrator' : 'Administrador del sistema'}</p>
               <p className="mt-1 text-slate-400">
-                {isEnglish ? 'Status: ACTIVE · Expires: Never' : 'Estado: ACTIVE · Vence: Nunca'}
+                {isEnglish ? `Status: ${t('subscriptionActive')} · Expires: Never` : `Estado: ${t('subscriptionActive')} · Vence: Nunca`}
               </p>
             </div>
           ) : (

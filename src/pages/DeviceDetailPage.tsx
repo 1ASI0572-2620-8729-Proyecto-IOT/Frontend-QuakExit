@@ -4,12 +4,13 @@ import { toast } from 'sonner'
 import { Link, useParams } from 'react-router-dom'
 
 import { useI18n } from '../i18n/I18nProvider'
+import { translateDeviceState } from '../i18n/formatters'
 import { deviceService } from '../services/deviceService'
 import type { DeviceStatusResponse } from '../types/device'
 
 export function DeviceDetailPage() {
   const { id = '' } = useParams()
-  const { locale } = useI18n()
+  const { locale, t } = useI18n()
   const isEnglish = locale === 'en'
   const [device, setDevice] = useState<DeviceStatusResponse | null>(null)
   const [isLoading, setIsLoading] = useState(true)
@@ -76,10 +77,10 @@ export function DeviceDetailPage() {
         <section className="rounded-[28px] border border-line bg-panel p-5 shadow-soft">
           <div className="grid gap-4 md:grid-cols-3">
             <StatCard label={isEnglish ? 'Code' : 'Código'} value={device.deviceCode} />
-            <StatCard label={isEnglish ? 'Status' : 'Estado'} value={device.status} />
+            <StatCard label={isEnglish ? 'Status' : 'Estado'} value={translateDeviceState(device.status, t)} />
             <StatCard label={isEnglish ? 'Battery' : 'Batería'} value={`${device.battery ?? '--'}%`} />
-            <StatCard label={isEnglish ? 'Lock' : 'Bloqueo'} value={device.lockStatus} />
-            <StatCard label={isEnglish ? 'Light' : 'Luz'} value={device.lightStatus} />
+            <StatCard label={isEnglish ? 'Lock' : 'Bloqueo'} value={translateDeviceState(device.lockStatus, t)} />
+            <StatCard label={isEnglish ? 'Light' : 'Luz'} value={translateDeviceState(device.lightStatus, t)} />
             <StatCard label={isEnglish ? 'Last connection' : 'Última conexión'} value={device.lastSeen ? new Date(device.lastSeen).toLocaleString(isEnglish ? 'en-US' : 'es-PE') : '--'} />
           </div>
 
@@ -93,8 +94,8 @@ export function DeviceDetailPage() {
           <h2 className="text-lg font-semibold text-white">{isEnglish ? 'Controls' : 'Controles'}</h2>
           <div className="mt-5 space-y-4">
             <div className="flex items-center gap-3 rounded-xl bg-canvas p-3 text-slate-300"><BatteryFull className="h-4 w-4 text-success" /> {isEnglish ? 'Battery' : 'Batería'} <span className="ml-auto font-medium text-white">{device.battery ?? '--'}%</span></div>
-            <div className="rounded-xl bg-canvas p-3"><div className="flex items-center gap-2 text-slate-300"><Lock className="h-4 w-4 text-info" /> {isEnglish ? 'Power mode' : 'Modo de energía'}</div><div className="mt-3 grid grid-cols-2 gap-2">{(['NORMAL', 'DEEP_SLEEP'] as const).map((mode) => <button key={mode} type="button" onClick={() => void changePowerMode(mode)} disabled={isUpdating} className={`rounded-lg px-3 py-2 text-xs font-medium ${device.powerMode === mode ? 'bg-amber text-slate-950' : 'border border-line text-slate-300 hover:bg-panelMuted'}`}>{mode === 'NORMAL' ? (isEnglish ? 'Normal' : 'Normal') : (isEnglish ? 'Deep sleep' : 'Ahorro profundo')}</button>)}</div></div>
-            <div className="flex items-center gap-3 rounded-xl bg-canvas p-3 text-slate-300"><Zap className="h-4 w-4 text-warning" /> {isEnglish ? 'Connectivity' : 'Conectividad'} <span className="ml-auto font-medium text-white">{device.connected ? (isEnglish ? 'Connected' : 'Conectado') : 'Offline'}</span></div>
+            <div className="rounded-xl bg-canvas p-3"><div className="flex items-center gap-2 text-slate-300"><Lock className="h-4 w-4 text-info" /> {isEnglish ? 'Power mode' : 'Modo de energía'}</div><div className="mt-3 grid grid-cols-2 gap-2">{(['NORMAL', 'DEEP_SLEEP'] as const).map((mode) => <button key={mode} type="button" onClick={() => void changePowerMode(mode)} disabled={isUpdating} className={`rounded-lg px-3 py-2 text-xs font-medium ${device.powerMode === mode ? 'bg-amber text-slate-950' : 'border border-line text-slate-300 hover:bg-panelMuted'}`}>{mode === 'NORMAL' ? t('powerNormal') : t('powerDeepSleep')}</button>)}</div></div>
+            <div className="flex items-center gap-3 rounded-xl bg-canvas p-3 text-slate-300"><Zap className="h-4 w-4 text-warning" /> {isEnglish ? 'Connectivity' : 'Conectividad'} <span className="ml-auto font-medium text-white">{device.connected ? t('connected') : t('stateOffline')}</span></div>
           </div>
         </section>
       </div>
