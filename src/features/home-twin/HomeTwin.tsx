@@ -2,8 +2,29 @@ import { Home, ShieldAlert, Wifi, Zap } from 'lucide-react'
 import { motion } from 'framer-motion'
 import { useI18n } from '../../i18n/I18nProvider'
 
-export function HomeTwin() {
+type HomeTwinProps = {
+  devicesOnline?: number
+  totalDevices?: number
+  monitoredZones?: number
+  layoutConfigured?: boolean
+  activeLights?: number
+}
+
+export function HomeTwin({ devicesOnline, totalDevices, monitoredZones, layoutConfigured, activeLights }: HomeTwinProps = {}) {
   const { t } = useI18n()
+  const connectedLabel = devicesOnline !== undefined && totalDevices !== undefined
+    ? t('onlineDeviceCount').replace('{online}', String(devicesOnline)).replace('{total}', String(totalDevices))
+    : t('dashboardDataUnavailable')
+  const monitoredZonesLabel = monitoredZones === undefined
+    ? t('dashboardDataUnavailable')
+    : t('monitoredZonesCount').replace('{count}', String(monitoredZones))
+  const layoutLabel = layoutConfigured === undefined
+    ? t('dashboardDataUnavailable')
+    : layoutConfigured ? t('layoutReady') : t('layoutNotConfigured')
+  const activeLightsLabel = activeLights === undefined
+    ? t('dashboardDataUnavailable')
+    : t('activeLightsCount').replace('{count}', String(activeLights))
+
   return (
     <div className="space-y-4">
       <div className="rounded-[28px] border border-slate-200 bg-slate-50 p-4 shadow-soft">
@@ -57,16 +78,16 @@ export function HomeTwin() {
 
       <div className="mt-4 flex flex-wrap items-center gap-3 text-sm text-slate-600">
         <span className="inline-flex items-center gap-2 rounded-full bg-slate-100 px-2.5 py-1">
-          <Wifi className="h-4 w-4 text-emerald-500" /> {t('connected')}
+          <Wifi className="h-4 w-4 text-emerald-500" /> {connectedLabel}
         </span>
         <span className="inline-flex items-center gap-2 rounded-full bg-slate-100 px-2.5 py-1">
-          <Home className="h-4 w-4 text-sky-500" /> {t('monitoredZones')}
+          <Home className="h-4 w-4 text-sky-500" /> {monitoredZonesLabel}
         </span>
         <span className="inline-flex items-center gap-2 rounded-full bg-slate-100 px-2.5 py-1">
-          <ShieldAlert className="h-4 w-4 text-amber-500" /> {t('evacuationReady')}
+          <ShieldAlert className="h-4 w-4 text-amber-500" /> {layoutLabel}
         </span>
         <span className="inline-flex items-center gap-2 rounded-full bg-slate-100 px-2.5 py-1">
-          <Zap className="h-4 w-4 text-red-500" /> {t('activeLights')}
+          <Zap className="h-4 w-4 text-red-500" /> {activeLightsLabel}
         </span>
       </div>
     </div>

@@ -30,7 +30,7 @@ describe('AppLayout language switcher', () => {
         <MemoryRouter initialEntries={['/devices']}>
           <Routes>
             <Route element={<AppLayout />}>
-              <Route path="/devices" element={<HomeTwin />} />
+              <Route path="/devices" element={<HomeTwin layoutConfigured />} />
             </Route>
             <Route path="/login" element={<p>Login screen</p>} />
           </Routes>
@@ -39,11 +39,11 @@ describe('AppLayout language switcher', () => {
     )
 
     expect(screen.getByText('Panel operativo')).toBeInTheDocument()
-    expect(screen.getByText('Evacuación preparada')).toBeInTheDocument()
+    expect(screen.getByText('Layout configurado')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Cambiar a inglés' }))
 
     expect(screen.getByText('Operations panel')).toBeInTheDocument()
-    expect(screen.getByText('Evacuation ready')).toBeInTheDocument()
+    expect(screen.getByText('Layout configured')).toBeInTheDocument()
     expect(screen.getAllByRole('link', { name: 'Devices' })).toHaveLength(2)
     expect(window.localStorage.getItem('quakexit-locale')).toBe('en')
 

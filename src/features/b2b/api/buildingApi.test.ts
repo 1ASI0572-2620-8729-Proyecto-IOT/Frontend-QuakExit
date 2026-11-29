@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import http from '../../../services/http'
-import { bulkRegisterDevicesCsv, getBuildingDashboard, listScheduledDrills, scheduleDrill } from './buildingApi'
+import { bulkRegisterDevicesCsv, getBuildingDashboard, getBuildingDashboardOverview, listScheduledDrills, scheduleDrill } from './buildingApi'
 
 vi.mock('../../../services/http', () => ({
   default: {
@@ -31,6 +31,21 @@ describe('B2B and drill endpoint integration', () => {
     expect(getMock).toHaveBeenCalledWith('/api/v1/b2b/buildings/17/dashboard', {
       params: { tower: 'North Tower', floor: '502' },
     })
+  })
+
+  it('loads aggregate building metrics for the dashboard overview', async () => {
+    const overview = {
+      totalDevices: 8,
+      onlineDevices: 5,
+      offlineDevices: 2,
+      alertDevices: 1,
+      floors: {},
+      towers: {},
+    }
+    getMock.mockResolvedValueOnce({ data: overview } as never)
+
+    await expect(getBuildingDashboardOverview()).resolves.toEqual(overview)
+    expect(getMock).toHaveBeenCalledWith('/api/v1/b2b/dashboard/overview')
   })
 
   it('uploads CSV against the batch endpoint with the building ID as a query parameter', async () => {

@@ -1,7 +1,7 @@
 import http from '../../../services/http'
 import { env } from '../../../config/env'
 
-import type { BuildingDashboard, BuildingOption, BuildingUnit, ScheduledDrill } from '../types'
+import type { BuildingDashboard, BuildingDashboardOverview, BuildingOption, BuildingUnit, ScheduledDrill } from '../types'
 import type { DeviceBindingRequest } from '../../../types/device'
 
 const mockUnits: BuildingUnit[] = [
@@ -39,6 +39,21 @@ const mockDashboard: BuildingDashboard = {
   towers: {
     'Edificio Central': { total: 15, online: 10, offline: 3, alert: 2 },
   },
+}
+
+export async function getBuildingDashboardOverview(): Promise<BuildingDashboardOverview> {
+  if (env.useMocks) {
+    return {
+      totalDevices: mockDashboard.totalDevices,
+      onlineDevices: mockDashboard.onlineDevices,
+      offlineDevices: mockDashboard.offlineDevices,
+      alertDevices: mockDashboard.alertDevices,
+      floors: mockDashboard.floors,
+      towers: mockDashboard.towers,
+    }
+  }
+  const { data } = await http.get<BuildingDashboardOverview>('/api/v1/b2b/dashboard/overview')
+  return data
 }
 
 export async function getBuildingDashboard(buildingId: number, tower?: string, floor?: string) {

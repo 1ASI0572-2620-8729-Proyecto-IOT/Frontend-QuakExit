@@ -25,6 +25,11 @@ export type BuildingDashboard = {
   towers: Record<string, DeviceHealthMetrics>
 }
 
+export type BuildingDashboardOverview = Pick<
+  BuildingDashboard,
+  'totalDevices' | 'onlineDevices' | 'offlineDevices' | 'alertDevices' | 'floors' | 'towers'
+>
+
 export type BuildingOption = {
   id: number
   name: string

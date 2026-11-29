@@ -226,10 +226,22 @@ export type TranslationDictionary = {
   b2bStatus: string
   logout: string
   statusNormal: string
+  systemStatus: string
+  connectivity: string
   devicesOnline: string
   minimumBattery: string
   activeAlerts: string
   lastConnection: string
+  deviceAlerts: string
+  dashboardDataLoading: string
+  dashboardDataUnavailable: string
+  systemNeedsAttention: string
+  noTelemetryData: string
+  onlineDeviceCount: string
+  monitoredZonesCount: string
+  activeLightsCount: string
+  layoutReady: string
+  layoutNotConfigured: string
   locks: string
   lights: string
   accelerometer: string
@@ -699,10 +711,22 @@ export const translations: Record<Locale, TranslationDictionary> = {
     b2bStatus: 'Estado',
     logout: 'Cerrar sesión',
     statusNormal: 'Normal',
+    systemStatus: 'Estado del sistema',
+    connectivity: 'Conectividad',
     devicesOnline: 'Dispositivos en línea',
     minimumBattery: 'Batería mínima',
     activeAlerts: 'Alertas activas',
     lastConnection: 'Última conexión',
+    deviceAlerts: 'Dispositivos en alerta',
+    dashboardDataLoading: 'Cargando datos...',
+    dashboardDataUnavailable: 'No disponible',
+    systemNeedsAttention: 'Requiere atención',
+    noTelemetryData: 'Sin datos',
+    onlineDeviceCount: '{online} de {total} dispositivos en línea',
+    monitoredZonesCount: '{count} zonas monitoreadas',
+    activeLightsCount: '{count} luces activas',
+    layoutReady: 'Layout configurado',
+    layoutNotConfigured: 'Layout no configurado',
     locks: 'Cerraduras',
     lights: 'Luces',
     accelerometer: 'Acelerómetro',
@@ -1170,10 +1194,22 @@ export const translations: Record<Locale, TranslationDictionary> = {
     b2bStatus: 'Status',
     logout: 'Log out',
     statusNormal: 'Normal',
+    systemStatus: 'System status',
+    connectivity: 'Connectivity',
     devicesOnline: 'Devices online',
     minimumBattery: 'Minimum battery',
     activeAlerts: 'Active alerts',
     lastConnection: 'Last connection',
+    deviceAlerts: 'Devices in alert',
+    dashboardDataLoading: 'Loading data...',
+    dashboardDataUnavailable: 'Unavailable',
+    systemNeedsAttention: 'Needs attention',
+    noTelemetryData: 'No data',
+    onlineDeviceCount: '{online} of {total} devices online',
+    monitoredZonesCount: '{count} monitored zones',
+    activeLightsCount: '{count} active lights',
+    layoutReady: 'Layout configured',
+    layoutNotConfigured: 'Layout not configured',
     locks: 'Locks',
     lights: 'Lights',
     accelerometer: 'Accelerometer',
