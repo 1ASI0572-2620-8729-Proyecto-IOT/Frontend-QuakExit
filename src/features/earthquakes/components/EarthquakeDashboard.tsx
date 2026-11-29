@@ -63,15 +63,11 @@ export function EarthquakeDashboard() {
   const [regionInput, setRegionInput] = useState('')
   const [filters, setFilters] = useState({ minimumMagnitude: 4, region: '' })
   const { data, isLoading, isError, refetch, isFetching } = useRealtimeEarthquakes(filters.minimumMagnitude, filters.region)
-
-  if (isLoading) return <section className="space-y-4"><h2 className="text-xl font-semibold text-white">{t('earthquakesRealtime')}</h2><LoadingState label={t('earthquakesLoading')} /></section>
-
-  if (isError) return <section className="rounded-2xl border border-danger/40 bg-danger/10 p-6 text-center"><AlertTriangle className="mx-auto h-7 w-7 text-danger" aria-hidden="true" /><h2 className="mt-3 font-semibold text-white">{t('earthquakesLoadError')}</h2><p className="mt-1 text-sm text-slate-300">{t('checkConnectionRetry')}</p><button type="button" onClick={() => refetch()} className="mt-4 inline-flex items-center gap-2 rounded-xl bg-danger px-4 py-2 text-sm font-semibold text-white"><RefreshCw className="h-4 w-4" aria-hidden="true" />{t('retry')}</button></section>
-
   const earthquakes = data?.earthquakes ?? []
-  if (earthquakes.length === 0) return <section className="rounded-2xl border border-line bg-panel p-8 text-center"><Activity className="mx-auto h-7 w-7 text-slate-400" aria-hidden="true" /><h2 className="mt-3 font-semibold text-white">{t('noRecentEarthquakes')}</h2><p className="mt-1 text-sm text-slate-400">{t('noReportedEventsPeru')}</p></section>
-
-  const chartData = [...earthquakes].reverse().map((earthquake) => ({ ...earthquake, label: new Date(earthquake.occurredAt).toLocaleTimeString(locale === 'en' ? 'en-US' : 'es-PE', { hour: '2-digit', minute: '2-digit' }) }))
+  const chartData = [...earthquakes].reverse().map((earthquake) => ({
+    ...earthquake,
+    label: new Date(earthquake.occurredAt).toLocaleTimeString(locale === 'en' ? 'en-US' : 'es-PE', { hour: '2-digit', minute: '2-digit' }),
+  }))
 
   return <section className="space-y-4" aria-labelledby="earthquakes-title">
     <div className="flex flex-wrap items-end justify-between gap-3">
@@ -97,12 +93,48 @@ export function EarthquakeDashboard() {
       </label>
       <button type="submit" className="self-end rounded-lg bg-amber px-4 py-2 text-sm font-semibold text-slate-950">{t('apply')}</button>
     </form>
-    <div className="grid gap-4 lg:grid-cols-[0.8fr_1.2fr]">
-      <LatestEarthquake earthquake={earthquakes[0]} t={t} />
-      <div className="rounded-2xl border border-line bg-canvas p-4">
-        <div className="mb-3 flex items-center justify-between"><h3 className="font-semibold text-white">{t('magnitudeInPeru')}</h3><div className="flex rounded-lg border border-line p-1" role="group" aria-label={t('chartType')}><button type="button" onClick={() => setChartMode('bar')} className={`rounded p-1.5 ${chartMode === 'bar' ? 'bg-amber text-slate-950' : 'text-slate-400'}`} aria-label={t('barChart')}><BarChart3 className="h-4 w-4" aria-hidden="true" /></button><button type="button" onClick={() => setChartMode('line')} className={`rounded p-1.5 ${chartMode === 'line' ? 'bg-amber text-slate-950' : 'text-slate-400'}`} aria-label={t('lineChart')}><LineChartIcon className="h-4 w-4" aria-hidden="true" /></button></div></div>
-        <div className="h-56"><ResponsiveContainer width="100%" height="100%"><LineChart data={chartData} margin={{ top: 8, right: 8, left: -20, bottom: 0 }}><CartesianGrid stroke="#263650" strokeDasharray="3 3" /><XAxis dataKey="label" tick={{ fill: '#94A3B8', fontSize: 11 }} /><YAxis domain={[0, 'auto']} tick={{ fill: '#94A3B8', fontSize: 11 }} /><Tooltip contentStyle={{ background: '#111C2E', border: '1px solid #263650', borderRadius: 12 }} labelStyle={{ color: '#F8FAFC' }} formatter={(value) => [typeof value === 'number' ? value.toFixed(1) : String(value ?? ''), t('magnitude')]} /><Bar dataKey="magnitude" fill="#F5B942" radius={[5, 5, 0, 0]} hide={chartMode !== 'bar'} /><Line type="monotone" dataKey="magnitude" stroke="#F5B942" strokeWidth={3} dot={{ fill: '#F5B942', r: 4 }} hide={chartMode !== 'line'} /></LineChart></ResponsiveContainer></div>
+    {isLoading ? (
+      <LoadingState label={t('earthquakesLoading')} />
+    ) : isError ? (
+      <div className="rounded-2xl border border-danger/40 bg-danger/10 p-6 text-center" role="alert">
+        <AlertTriangle className="mx-auto h-7 w-7 text-danger" aria-hidden="true" />
+        <h3 className="mt-3 font-semibold text-white">{t('earthquakesLoadError')}</h3>
+        <p className="mt-1 text-sm text-slate-300">{t('checkConnectionRetry')}</p>
+        <button type="button" onClick={() => refetch()} className="mt-4 inline-flex items-center gap-2 rounded-xl bg-danger px-4 py-2 text-sm font-semibold text-white">
+          <RefreshCw className="h-4 w-4" aria-hidden="true" />{t('retry')}
+        </button>
       </div>
-    </div>
+    ) : earthquakes.length === 0 ? (
+      <div className="rounded-2xl border border-line bg-panel p-8 text-center" role="status">
+        <Activity className="mx-auto h-7 w-7 text-slate-400" aria-hidden="true" />
+        <h3 className="mt-3 font-semibold text-white">{t('noRecentEarthquakes')}</h3>
+        <p className="mt-1 text-sm text-slate-400">{t('noReportedEventsPeru')}</p>
+      </div>
+    ) : (
+      <div className="grid gap-4 lg:grid-cols-[0.8fr_1.2fr]">
+        <LatestEarthquake earthquake={earthquakes[0]} t={t} />
+        <div className="rounded-2xl border border-line bg-canvas p-4">
+          <div className="mb-3 flex items-center justify-between">
+            <h3 className="font-semibold text-white">{t('magnitudeInPeru')}</h3>
+            <div className="flex rounded-lg border border-line p-1" role="group" aria-label={t('chartType')}>
+              <button type="button" onClick={() => setChartMode('bar')} className={`rounded p-1.5 ${chartMode === 'bar' ? 'bg-amber text-slate-950' : 'text-slate-400'}`} aria-label={t('barChart')}><BarChart3 className="h-4 w-4" aria-hidden="true" /></button>
+              <button type="button" onClick={() => setChartMode('line')} className={`rounded p-1.5 ${chartMode === 'line' ? 'bg-amber text-slate-950' : 'text-slate-400'}`} aria-label={t('lineChart')}><LineChartIcon className="h-4 w-4" aria-hidden="true" /></button>
+            </div>
+          </div>
+          <div className="h-56">
+            <ResponsiveContainer width="100%" height="100%">
+              <LineChart data={chartData} margin={{ top: 8, right: 8, left: -20, bottom: 0 }}>
+                <CartesianGrid stroke="#263650" strokeDasharray="3 3" />
+                <XAxis dataKey="label" tick={{ fill: '#94A3B8', fontSize: 11 }} />
+                <YAxis domain={[0, 'auto']} tick={{ fill: '#94A3B8', fontSize: 11 }} />
+                <Tooltip contentStyle={{ background: '#111C2E', border: '1px solid #263650', borderRadius: 12 }} labelStyle={{ color: '#F8FAFC' }} formatter={(value) => [typeof value === 'number' ? value.toFixed(1) : String(value ?? ''), t('magnitude')]} />
+                <Bar dataKey="magnitude" fill="#F5B942" radius={[5, 5, 0, 0]} hide={chartMode !== 'bar'} />
+                <Line type="monotone" dataKey="magnitude" stroke="#F5B942" strokeWidth={3} dot={{ fill: '#F5B942', r: 4 }} hide={chartMode !== 'line'} />
+              </LineChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+      </div>
+    )}
   </section>
 }
