@@ -1,4 +1,4 @@
-import { BatteryFull, Lock, RefreshCw, Unlock, Zap } from 'lucide-react'
+import { BatteryFull, Lock, RefreshCw, Unlock, Volume2, Zap } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { toast } from 'sonner'
 import { Link, useParams } from 'react-router-dom'
@@ -6,7 +6,7 @@ import { Link, useParams } from 'react-router-dom'
 import { useI18n } from '../i18n/I18nProvider'
 import { translateDeviceState } from '../i18n/formatters'
 import { deviceService } from '../services/deviceService'
-import type { DeviceStatusResponse } from '../types/device'
+import type { DeviceStatusResponse, EmergencyTestCommandResponse } from '../types/device'
 
 export function DeviceDetailPage() {
   const { id = '' } = useParams()
@@ -15,6 +15,19 @@ export function DeviceDetailPage() {
   const [device, setDevice] = useState<DeviceStatusResponse | null>(null)
   const [isLoading, setIsLoading] = useState(true)
   const [isUpdating, setIsUpdating] = useState(false)
+  const [isConfirmingEmergencyTest, setIsConfirmingEmergencyTest] = useState(false)
+  const [isRequestingEmergencyTest, setIsRequestingEmergencyTest] = useState(false)
+  const [emergencyTestLockUntil, setEmergencyTestLockUntil] = useState<number | null>(null)
+
+  useEffect(() => {
+    if (emergencyTestLockUntil === null) return
+
+    const timeout = window.setTimeout(
+      () => setEmergencyTestLockUntil(null),
+      Math.max(0, emergencyTestLockUntil - Date.now()),
+    )
+    return () => window.clearTimeout(timeout)
+  }, [emergencyTestLockUntil])
 
   const loadStatus = async () => {
     if (!id) return
@@ -60,6 +73,25 @@ export function DeviceDetailPage() {
     }
   }
 
+  const requestEmergencyTest = async () => {
+    if (!id) return
+    setIsRequestingEmergencyTest(true)
+    try {
+      const result: EmergencyTestCommandResponse = await deviceService.requestEmergencyTest(id)
+      setIsConfirmingEmergencyTest(false)
+      if (result.status === 'PENDING' || result.status === 'DELIVERED') {
+        const expiresAt = Date.parse(result.expiresAt)
+        const lockUntil = Number.isFinite(expiresAt) ? expiresAt + 30_000 : Date.now() + 60_000
+        setEmergencyTestLockUntil(Math.max(Date.now(), lockUntil))
+      }
+      toast.success(t('emergencyDeviceTestRequested').replace('{seconds}', String(result.durationSeconds)))
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : t('emergencyDeviceTestError'))
+    } finally {
+      setIsRequestingEmergencyTest(false)
+    }
+  }
+
   if (isLoading) return <div className="h-64 animate-pulse rounded-[28px] bg-panelMuted" aria-label={isEnglish ? 'Loading device' : 'Cargando dispositivo'} />
   if (!device) return <div className="rounded-[28px] border border-danger/40 bg-danger/10 p-6 text-red-100">{isEnglish ? 'Device not found.' : 'No se encontró el dispositivo.'} <button type="button" onClick={() => void loadStatus()} className="ml-2 underline">{isEnglish ? 'Retry' : 'Reintentar'}</button></div>
 
@@ -86,6 +118,7 @@ export function DeviceDetailPage() {
 
           <div className="mt-6 flex flex-wrap gap-3">
             <button type="button" onClick={() => void unlockDevice()} disabled={isUpdating || device.lockStatus === 'UNLOCKED'} className="inline-flex items-center gap-2 rounded-xl bg-amber px-4 py-3 text-sm font-semibold text-slate-950 disabled:cursor-not-allowed disabled:opacity-50"><Unlock className="h-4 w-4" aria-hidden="true" />{device.lockStatus === 'UNLOCKED' ? (isEnglish ? 'Already unlocked' : 'Ya está desbloqueado') : (isEnglish ? 'Unlock device' : 'Desbloquear dispositivo')}</button>
+            <button type="button" onClick={() => setIsConfirmingEmergencyTest(true)} disabled={isUpdating || isRequestingEmergencyTest || emergencyTestLockUntil !== null} className="inline-flex items-center gap-2 rounded-xl bg-danger px-4 py-3 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"><Volume2 className="h-4 w-4" aria-hidden="true" />{emergencyTestLockUntil !== null ? t('emergencyDeviceTestPending') : t('emergencyDeviceTest')}</button>
             <Link to="/devices" className="rounded-xl border border-line px-4 py-3 text-sm text-slate-300 hover:bg-panelMuted">{isEnglish ? 'Back to devices' : 'Volver a dispositivos'}</Link>
           </div>
         </section>
@@ -99,6 +132,18 @@ export function DeviceDetailPage() {
           </div>
         </section>
       </div>
+      {isConfirmingEmergencyTest && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 p-4" role="dialog" aria-modal="true" aria-labelledby="emergency-device-test-title">
+          <div className="w-full max-w-md rounded-2xl border border-line bg-panel p-6">
+            <h2 id="emergency-device-test-title" className="text-lg font-semibold text-white">{t('emergencyDeviceTestConfirm')}</h2>
+            <p className="mt-3 text-sm text-slate-300">{t('emergencyDeviceTestWarning')}</p>
+            <div className="mt-6 flex justify-end gap-3">
+              <button type="button" onClick={() => setIsConfirmingEmergencyTest(false)} disabled={isRequestingEmergencyTest} className="rounded-xl border border-line px-4 py-2 text-sm text-slate-300 disabled:opacity-50">{t('cancel')}</button>
+              <button type="button" onClick={() => void requestEmergencyTest()} disabled={isRequestingEmergencyTest} className="rounded-xl bg-danger px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">{isRequestingEmergencyTest ? t('emergencyDeviceTestSubmitting') : t('emergencyDeviceTestConfirmAction')}</button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

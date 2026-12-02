@@ -1,7 +1,12 @@
 import http from './http'
 import { env } from '../config/env'
 
-import type { DeviceBindingRequest, DeviceRecord, DeviceStatusResponse } from '../types/device'
+import type {
+  DeviceBindingRequest,
+  DeviceRecord,
+  DeviceStatusResponse,
+  EmergencyTestCommandResponse,
+} from '../types/device'
 
 type BackendDeviceResponse = Omit<DeviceRecord, 'battery' | 'lastSeen'> & {
   batteryPercentage: number
@@ -75,6 +80,22 @@ export const deviceService = {
     }
 
     const { data } = await http.post<DeviceStatusResponse>(`/api/v1/devices/${id}/unlock-private`)
+    return data
+  },
+  requestEmergencyTest: async (id: string) => {
+    if (env.useMocks) {
+      return {
+        commandId: Date.now(),
+        type: 'EMERGENCY_TEST',
+        status: 'PENDING',
+        durationSeconds: 5,
+        expiresAt: new Date(Date.now() + 30_000).toISOString(),
+      } satisfies EmergencyTestCommandResponse
+    }
+
+    const { data } = await http.post<EmergencyTestCommandResponse>(
+      `/api/v1/devices/${id}/emergency-test`,
+    )
     return data
   },
   setPowerMode: async (id: string, powerMode: 'DEEP_SLEEP' | 'NORMAL') => {

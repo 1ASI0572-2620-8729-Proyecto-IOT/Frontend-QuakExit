@@ -73,4 +73,18 @@ describe('F02 - Device linking', () => {
       alias: 'Puerta principal',
     })).rejects.toBe(conflict)
   })
+
+  it('requests a physical emergency test for the selected device', async () => {
+    const command = {
+      commandId: 27,
+      type: 'EMERGENCY_TEST',
+      status: 'PENDING',
+      durationSeconds: 5,
+      expiresAt: '2026-10-08T19:00:30Z',
+    }
+    postMock.mockResolvedValueOnce({ data: command } as never)
+
+    await expect(deviceService.requestEmergencyTest('12')).resolves.toEqual(command)
+    expect(postMock).toHaveBeenCalledWith('/api/v1/devices/12/emergency-test')
+  })
 })

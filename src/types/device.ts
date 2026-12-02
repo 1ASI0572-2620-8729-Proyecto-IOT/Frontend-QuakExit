@@ -6,6 +6,14 @@ export type DeviceBindingRequest = {
   alias: string
 }
 
+export type EmergencyTestCommandResponse = {
+  commandId: number
+  type: 'EMERGENCY_TEST'
+  status: string
+  durationSeconds: number
+  expiresAt: string
+}
+
 export type DeviceStatusResponse = {
   id: string
   deviceCode: string

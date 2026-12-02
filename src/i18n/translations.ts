@@ -208,6 +208,14 @@ export type TranslationDictionary = {
   deviceId: string
   deviceRegistered: string
   deviceRegistrationError: string
+  emergencyDeviceTest: string
+  emergencyDeviceTestConfirm: string
+  emergencyDeviceTestWarning: string
+  emergencyDeviceTestSubmitting: string
+  emergencyDeviceTestConfirmAction: string
+  emergencyDeviceTestPending: string
+  emergencyDeviceTestRequested: string
+  emergencyDeviceTestError: string
   userName: string
   entityId: string
   activateNow: string
@@ -693,6 +701,14 @@ export const translations: Record<Locale, TranslationDictionary> = {
     deviceId: 'ID de dispositivo',
     deviceRegistered: 'Dispositivo «{name}» agregado correctamente.',
     deviceRegistrationError: 'No se pudo registrar el dispositivo. Verifica los datos e inténtalo nuevamente.',
+    emergencyDeviceTest: 'Probar alarma física',
+    emergencyDeviceTestConfirm: '¿Enviar una prueba de alarma al dispositivo?',
+    emergencyDeviceTestWarning: 'Al confirmar, se enviará una orden al dispositivo y su alarma física sonará durante 5 segundos. Asegúrate de que sea seguro antes de continuar.',
+    emergencyDeviceTestSubmitting: 'Enviando solicitud...',
+    emergencyDeviceTestConfirmAction: 'Enviar prueba',
+    emergencyDeviceTestPending: 'Prueba solicitada',
+    emergencyDeviceTestRequested: 'Solicitud enviada. El dispositivo activará su alarma durante {seconds} segundos al recibirla.',
+    emergencyDeviceTestError: 'No se pudo solicitar la prueba de emergencia.',
     userName: 'Usuario',
     entityId: 'ID de entidad',
     activateNow: 'Activar ahora',
@@ -1176,6 +1192,14 @@ export const translations: Record<Locale, TranslationDictionary> = {
     deviceId: 'Device ID',
     deviceRegistered: 'Device “{name}” added successfully.',
     deviceRegistrationError: 'The device could not be registered. Check the details and try again.',
+    emergencyDeviceTest: 'Test physical alarm',
+    emergencyDeviceTestConfirm: 'Send an alarm test to this device?',
+    emergencyDeviceTestWarning: 'This will send a command to the device and sound its physical alarm for 5 seconds. Make sure it is safe before continuing.',
+    emergencyDeviceTestSubmitting: 'Sending request...',
+    emergencyDeviceTestConfirmAction: 'Send test',
+    emergencyDeviceTestPending: 'Test requested',
+    emergencyDeviceTestRequested: 'Request sent. The device will sound its alarm for {seconds} seconds when it receives it.',
+    emergencyDeviceTestError: 'The emergency test could not be requested.',
     userName: 'User',
     entityId: 'Entity ID',
     activateNow: 'Activate now',
